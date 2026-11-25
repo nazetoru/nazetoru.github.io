@@ -624,10 +624,13 @@ function callAPI(mode, userMsg, tried, fresh) {
         let txt = res, bind = null;
         if (res && typeof res === "object") { txt = res.text; bind = res.bind || null; }
         try {
-          const o = dispFix(normCR(JSON.parse(fixJ(txt))));
-          // _bind・_ref は画面側が付ける欄。AIの出力に同じ名前があっても使わない（AIが偽の照合結果を書けないように）
+          const raw = normCR(JSON.parse(fixJ(txt)));
+          // 「_」で始まる欄（_bind・_ref・_ver など）は画面側が付ける欄。AIの出力に入っていたら全部捨てる（AIが偽の照合結果・偽の出典を書けないように）
+          // 2026-11-25 自動の安全チェックで _ver が消す一覧から漏れていたため、一覧でなく「_」で始まるもの全部にした
+          if (raw && typeof raw === "object" && !Array.isArray(raw)) Object.keys(raw).forEach(k => { if (k.charAt(0) === "_") delete raw[k]; });
+          const o = dispFix(raw);
           if (o && typeof o === "object" && !Array.isArray(o)) {
-            delete o._ref; delete o._notesTried; delete o._notesLoading; delete o._notesRetry; delete o._candSel; o._bind = bind;
+            o._bind = bind;
             o._query = userMsg;   // 候補ごとの説明を聞き直すときに、同じ検索語をサーバへ渡すため
             o._jsonRetry = tried; // JSONの壊れで聞き直した回数（点検用）
             o._cached = (res && typeof res === "object" && res.cached) ? res.cached : null; // 保存済みの答えを出したとき（2026-11-21）
@@ -2406,13 +2409,15 @@ function adminAppliesLoad(){
     if(!_adApplies.length){ el.textContent="新しい申請はありません。"; return; }
     el.innerHTML=_adApplies.map((a,i)=>`<div style="padding:12px 0;border-top:1px solid var(--line-soft)">
         <div style="font-size:14px;font-weight:700;color:var(--text)">${es(a.name)}<span style="font-size:12px;font-weight:500;color:var(--text-3);margin-left:8px">${es(a.at)}</span></div>
-        ${a.registered?`<div style="font-size:13px;font-weight:700;color:var(--danger);margin-top:4px;word-break:break-all">登録済みの名前です（一覧では ${es(a.registered.org||"勤務先なし")}・${es(a.registered.state)}）。発行すると、行は増やさずに、この人の今のコードを新しいコードに差し替えます。前のコードは使えなくなります。</div>`:""}
+        ${a.registered?`<div style="font-size:13px;font-weight:700;color:var(--danger);margin-top:4px;word-break:break-all">登録済みの名前です（一覧では ${es(a.registered.org||"勤務先なし")}・${es(a.registered.state)}）。「差し替えて発行」すると、この人の今のコードは使えなくなります。本人か確かめてから押してください。別の人なら「別の人として発行」。</div>
+        <div style="font-size:13px;color:var(--text-2);margin-top:3px;word-break:break-all">一覧のメモ（前の連絡先など）：${es(a.registered.memo||"なし")}</div>`:""}
         <div style="font-size:13px;color:var(--text-2);margin-top:3px;word-break:break-all">${es(a.job)}・${es(a.org)}</div>
         <div style="font-size:13px;color:var(--text-2);margin-top:2px;word-break:break-all">連絡先：${es(a.contact)}</div>
         ${a.note?`<div style="font-size:13px;color:var(--text-2);margin-top:2px;word-break:break-all">${es(a.note)}</div>`:""}
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:10px 0"><input id="ap-noexp-${i}" type="checkbox" style="width:18px;height:18px">無期限にする（チェックなしは1年）</label>
         <div style="display:flex;gap:8px">
-          <button class="btn-main" style="flex:1;padding:10px" onclick="adminApplyGo(${i},'issue',this)">${a.registered?"差し替えて発行する":"発行する"}</button>
+          <button class="btn-main" style="flex:1;padding:10px" onclick="adminApplyGo(${i},'issue',this)">${a.registered?"差し替えて発行":"発行する"}</button>
+          ${a.registered?`<button class="btn-sub" style="flex:1;padding:10px;font-size:13px" onclick="adminApplyGo(${i},'issueNew',this)">別の人として発行</button>`:""}
           <button class="btn-sub" style="flex:none;padding:10px 14px;font-size:13px" onclick="adminApplyGo(${i},'reject',this)">見送る</button>
         </div>
       </div>`).join("");
@@ -2434,7 +2439,7 @@ function adminApplyGo(i,action,btn){
   if(btn){ btn.disabled=true; btn.textContent="…"; }
   google.script.run.withSuccessHandler(r=>{
     if(!r||!r.ok){ if(msg) msg.textContent=(r&&r.error?String(r.error).replace("AUTH:",""):"処理できませんでした。"); adminAppliesLoad(); return; }
-    if(action==="issue"){
+    if(action==="issue"||action==="issueNew"){
       _adInvite=adminInviteText(r);
       const box=document.getElementById("ap-new");
       if(box) box.innerHTML=`<div style="margin:6px 0 14px;padding:14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--tint)">
