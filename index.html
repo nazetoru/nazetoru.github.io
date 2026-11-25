@@ -1068,11 +1068,20 @@ function whyBlock(t){return t?`<div class="why">${es(t)}</div>`:"";}
 
 // 画像所見の掃除：プロンプトでは所見の無い相・シーケンスは省くよう指示しているが、
 // AIが『門脈相:null』の形で書いてしまうことがあり、そのまま画面・コピー・印刷に出る。該当断片だけ落とす
-function cleanFind(v){
+// 画像所見は、AIが複数の所見を「/」でつないで返す。「/」の所で分けて1所見ずつにする（2026-11-25 30疾患テストで全部が1段落になっていたため箇条書きに）
+// 「T1/T2」「CT/MRI」のように、前後が英数字の「/」は名前の一部なので分けない
+function findParts(v){
   const s=(v==null)?"":String(v);
-  if(!s||s==="null")return "";
-  const parts=s.split(/\s*[\/／]\s*/).map(x=>x.trim()).filter(x=>x&&!/^[^:：]*[：:]\s*null\s*$/i.test(x)&&!/^null$/i.test(x));
-  return parts.join(" / ");
+  if(!s||s==="null")return [];
+  return s.split(/\s*(?<![A-Za-z0-9])[\/／]\s*|\s*[\/／](?![A-Za-z0-9])\s*/)
+    .map(x=>x.trim()).filter(x=>x&&!/^[^:：]*[：:]\s*null\s*$/i.test(x)&&!/^null$/i.test(x));
+}
+function cleanFind(v){ return findParts(v).join(" / "); }
+// 画面用：所見が2つ以上なら箇条書き、1つなら段落
+function findHtml(v){
+  const ps=findParts(v);
+  if(ps.length<2) return `<p style="font-size:14px;color:var(--text);line-height:1.85">${es(ps[0]||"")}</p>`;
+  return `<ul style="margin:0;padding-left:20px">${ps.map(x=>`<li style="font-size:14px;color:var(--text);line-height:1.8;margin-bottom:6px">${es(x)}</li>`).join("")}</ul>`;
 }
 
 function protoList(s,wc){
@@ -1884,7 +1893,7 @@ function renderResult(d){
       <span style="background:var(--accent-soft);color:var(--brand-2);border-radius:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:1px">${es(e.rank)}</span>
       <div><div style="font-weight:800;font-size:15px;color:var(--text);margin-bottom:3px">${es(e.name)}</div><div style="font-size:13px;color:var(--text-2);line-height:1.6">${es(e.reason)}</div></div>
     </div>`).join("");
-  const findings=[["一般撮影",fi.xray],["CT",fi.ct],["MRI",fi.mri],["エコー",fi.echo]].map(([l,v])=>[l,cleanFind(v)]).filter(([,v])=>v).map(([l,v])=>`<div style="margin-bottom:14px">${subtag(l)}<p style="font-size:14px;color:var(--text);line-height:1.85">${es(v)}</p></div>`).join("");
+  const findings=[["一般撮影",fi.xray],["CT",fi.ct],["MRI",fi.mri],["エコー",fi.echo]].filter(([,v])=>cleanFind(v)).map(([l,v])=>`<div style="margin-bottom:14px">${subtag(l)}${findHtml(v)}</div>`).join("");
   const cuBadge=l=>{const x=LV[l]||{};return x.bg?`<span style="display:inline-block;background:${x.bg};color:${x.c};border:1px solid ${x.b};border-radius:6px;padding:3px 12px;font-weight:700;font-size:13px">${es(l)}</span>`:"";};
   const cuStages=(Array.isArray(cu.by_stage)?cu.by_stage:[]).filter(s=>s&&(es(s.level)||es(s.reason)||es(s.stage)));
   let cuHtml;
@@ -2614,7 +2623,7 @@ function fbResultData(d){
   const urgColor = (UG[hasUr?ur.high:d.urgency]||{}).c || "#000";
   const urgNote = (hasUr && ur.note && ur.note!=="null") ? ur.note : "";
   const exams=(d.recommended_exams||[]).map(e=>`${e.rank}. ${e.name}：${e.reason||""}`).join("\n");
-  const findings=[["一般撮影",fi.xray],["CT",fi.ct],["MRI",fi.mri],["エコー",fi.echo]].map(([l,v])=>[l,cleanFind(v)]).filter(([,v])=>v).map(([l,v])=>`${l}：${v}`).join("\n");
+  const findings=[["一般撮影",fi.xray],["CT",fi.ct],["MRI",fi.mri],["エコー",fi.echo]].map(([l,v])=>[l,findParts(v)]).filter(([,ps])=>ps.length).map(([l,ps])=>ps.length<2?`${l}：${ps[0]}`:`${l}：\n${ps.map(x=>"・"+x).join("\n")}`).join("\n");
   let contrast="";
   if(Array.isArray(cu.by_stage)&&cu.by_stage.length){
     contrast=cu.by_stage.filter(s=>s).map(s=>`[${s.stage||""}] ${s.level||""}：${s.reason||""}`).join("\n");
