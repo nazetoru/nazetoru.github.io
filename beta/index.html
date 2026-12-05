@@ -2285,18 +2285,18 @@ function authSubmit(){
 // トップ画面の一番下に出す1行（誰のコードで使っているか・入れ直し・管理者は管理画面へ）
 function authBarHtml(){
   if(!_auth.code) return "";
-  return `<div class="auth-bar" id="auth-bar"><span>${_auth.name?es(_auth.name)+" さんの利用コードで利用中":"利用コードで利用中"}</span><span>${_auth.admin?`<button onclick="renderAdmin()">利用者の管理${_auth.applies?"（申請"+_auth.applies+"件）":""}</button>`:""}<button id="auth-out" onclick="authLogout()">コードを入れ直す</button></span></div>`;
+  return `<div class="auth-bar" id="auth-bar"><span>${_auth.name?es(_auth.name)+" さんの利用コードで利用中":"利用コードで利用中"}</span><span>${_auth.admin?`<button onclick="renderAdmin()">利用者の管理${_auth.applies?"（申請"+_auth.applies+"件）":""}</button>`:""}<button id="auth-out" onclick="authLogout()">ログアウト</button></span></div>`;
 }
 let _authOutArm = false;
 function authLogout(){
   const b=document.getElementById("auth-out");
   if(!_authOutArm){
     _authOutArm=true;
-    if(b){ b.textContent="もう一度タップで消す"; b.style.color="#ffb7b7"; }
-    setTimeout(()=>{ _authOutArm=false; const x=document.getElementById("auth-out"); if(x){ x.textContent="コードを入れ直す"; x.style.color=""; } },2500);
+    if(b){ b.textContent="もう一度タップでログアウト"; b.style.color="#ffb7b7"; }
+    setTimeout(()=>{ _authOutArm=false; const x=document.getElementById("auth-out"); if(x){ x.textContent="ログアウト"; x.style.color=""; } },2500);
     return;
   }
-  _authOutArm=false; authClear(); renderGate("");
+  _authOutArm=false; authClear(); renderIntro();
 }
 
 // ----- 管理画面（管理者のコードで入ったときだけ） -----
