@@ -49,6 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
+<meta name="nz-ver" content="f5f18a5729">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -2752,6 +2753,37 @@ authStart();
 </script>
 <script>
 if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+</script>
+<script>
+/* 新しい版のお知らせ */
+(function(){
+  var mine=(document.querySelector('meta[name="nz-ver"]')||{}).content||"", last=0, shown=false;
+  function check(){
+    if(shown||!mine||!navigator.onLine) return;
+    var now=Date.now(); if(now-last<60000) return; last=now;
+    fetch("index.html?nzv="+now,{cache:"no-store"}).then(function(r){ return r.ok?r.text():""; }).then(function(t){
+      var m=t.match(/<meta name="nz-ver" content="([0-9a-f]+)">/);
+      if(m&&m[1]!==mine) show();
+    }).catch(function(){});
+  }
+  function show(){
+    shown=true;
+    var d=document.createElement("div"); d.id="nz-update";
+    d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;background:#0b141a;border:1px solid #7a9eaf;color:#ecf3f5;font-size:13px;white-space:nowrap";
+    d.innerHTML='<span>新しい版があります</span><button id="nz-update-go" style="padding:6px 14px;border:0;background:#c4e8ec;color:#0b141a;font-size:13px;font-weight:700;cursor:pointer">更新</button><button id="nz-update-x" aria-label="閉じる" style="padding:4px 6px;border:0;background:none;color:#a6bdc9;font-size:16px;cursor:pointer">×</button>';
+    document.body.appendChild(d);
+    document.getElementById("nz-update-x").onclick=function(){ d.remove(); };
+    document.getElementById("nz-update-go").onclick=function(){
+      var b=this; b.disabled=true; b.textContent="更新中…";
+      var jobs=[fetch("./",{cache:"reload"}),fetch("index.html",{cache:"reload"}),fetch("sw.js",{cache:"reload"})];
+      if("serviceWorker" in navigator) jobs.push(navigator.serviceWorker.getRegistration().then(function(g){ return g&&g.update(); }));
+      Promise.all(jobs.map(function(p){ return p.catch(function(){}); })).then(function(){ location.reload(); });
+    };
+  }
+  window.addEventListener("load",function(){ setTimeout(check,2000); });
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") check(); });
+  window.addEventListener("pageshow",function(e){ if(e.persisted) check(); });
+})();
 </script>
 </body>
 </html>
