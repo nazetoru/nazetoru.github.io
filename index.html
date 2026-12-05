@@ -4,7 +4,7 @@
 <script>
 /* PWA版：google.script.run の代わりに、GASの受付口（外部受付.js の doPost）へ fetch する */
 (function(){
-  var API="https://script.google.com/macros/s/AKfycbzGuWnn__ZL4jlmNqokVdhimgbygduU8NZ_O4rEkTG-PYYXErQvm-HN7ZIRerJSYMuD/exec";
+  var API="https://script.google.com/macros/s/AKfycbxE8Hgp0i1LZQ8DcOftVV8nPJahD7i1ehRrHWrARHv6gMeBZKpueQCM_XE9xNOER761Ig/exec";
   function call(fn,args,ok,ng){
     var fail=function(e){ if(ng) ng(e instanceof Error?e:new Error(String(e))); else console.error(e); };
     fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args})})
@@ -37,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<title>NAZETORU β</title>
+<title>NAZETORU</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -408,8 +408,7 @@ html:has(.home.ld) .orbital .ui-glint.g1{animation-duration:4s}
 </style>
 </head>
 <body>
-<!-- β版の目印（本番には入れない）。検索画面にも結果画面にも出るよう #app の外に置く -->
-<div class="ui-space" aria-hidden="true"><div class="orbital" aria-hidden="true"><svg viewBox="0 0 1080 1080" fill="none"><defs><linearGradient id="uiMetal" gradientUnits="userSpaceOnUse" x1="120" y1="80" x2="960" y2="1000"><stop offset="0" stop-color="#f6fcfe"/><stop offset=".18" stop-color="#7c98a4"/><stop offset=".38" stop-color="#e8f7fb"/><stop offset=".55" stop-color="#4f6a76"/><stop offset=".74" stop-color="#d2eef5"/><stop offset="1" stop-color="#8aa9b5"/></linearGradient></defs><g stroke="url(#uiMetal)"><circle cx="540" cy="540" r="447" opacity=".12"/><circle cx="540" cy="540" r="435" opacity=".24" stroke-dasharray="1 12"/><path d="M107 535A433 433 0 0 1 465 113M615 113A433 433 0 0 1 973 535M966 617A433 433 0 0 1 615 967M465 967A433 433 0 0 1 114 617" opacity=".35"/><g class="rotor"><circle cx="540" cy="540" r="404" stroke-dasharray="150 390 12 70" opacity=".3"/><circle cx="540" cy="540" r="395" stroke-dasharray="3 49" opacity=".4"/></g><path d="M540 69V103M540 977V1011M69 540H103M977 540H1011M227 227L248 248M832 832L853 853M227 853L248 832M832 248L853 227" opacity=".4"/><path d="M134 340H300L335 375M946 340H780L745 375M170 740H302M910 740H778" opacity=".17"/></g><g fill="none" stroke="#f4fdff" stroke-linecap="round"><circle class="ui-glint g1" cx="540" cy="540" r="447" pathLength="1000" stroke-width="2" stroke-dasharray="14 986"/><circle class="ui-glint g2" cx="540" cy="540" r="404" pathLength="1000" stroke-width="1.6" stroke-dasharray="9 491"/><circle class="ui-glint g3" cx="540" cy="540" r="433" pathLength="1000" stroke-width="1.2" stroke-dasharray="6 994" stroke-dashoffset="400"/></g><g fill="currentColor" font-family="Consolas,monospace" font-size="8" letter-spacing="3" opacity=".6"><text x="525" y="57">000</text><text x="998" y="525">090</text><text x="526" y="1035">180</text><text x="45" y="525">270</text></g></svg></div><div class="ui-plane"></div></div><header class="ui-header"><button onclick="ldCancel()" class="ui-brand" aria-label="NAZETORU 検索画面へ"><i aria-hidden="true"></i>NAZETORU</button><span>KNOWLEDGE INTERFACE <b>β / 試験用</b></span></header>
+<div class="ui-space" aria-hidden="true"><div class="orbital" aria-hidden="true"><svg viewBox="0 0 1080 1080" fill="none"><defs><linearGradient id="uiMetal" gradientUnits="userSpaceOnUse" x1="120" y1="80" x2="960" y2="1000"><stop offset="0" stop-color="#f6fcfe"/><stop offset=".18" stop-color="#7c98a4"/><stop offset=".38" stop-color="#e8f7fb"/><stop offset=".55" stop-color="#4f6a76"/><stop offset=".74" stop-color="#d2eef5"/><stop offset="1" stop-color="#8aa9b5"/></linearGradient></defs><g stroke="url(#uiMetal)"><circle cx="540" cy="540" r="447" opacity=".12"/><circle cx="540" cy="540" r="435" opacity=".24" stroke-dasharray="1 12"/><path d="M107 535A433 433 0 0 1 465 113M615 113A433 433 0 0 1 973 535M966 617A433 433 0 0 1 615 967M465 967A433 433 0 0 1 114 617" opacity=".35"/><g class="rotor"><circle cx="540" cy="540" r="404" stroke-dasharray="150 390 12 70" opacity=".3"/><circle cx="540" cy="540" r="395" stroke-dasharray="3 49" opacity=".4"/></g><path d="M540 69V103M540 977V1011M69 540H103M977 540H1011M227 227L248 248M832 832L853 853M227 853L248 832M832 248L853 227" opacity=".4"/><path d="M134 340H300L335 375M946 340H780L745 375M170 740H302M910 740H778" opacity=".17"/></g><g fill="none" stroke="#f4fdff" stroke-linecap="round"><circle class="ui-glint g1" cx="540" cy="540" r="447" pathLength="1000" stroke-width="2" stroke-dasharray="14 986"/><circle class="ui-glint g2" cx="540" cy="540" r="404" pathLength="1000" stroke-width="1.6" stroke-dasharray="9 491"/><circle class="ui-glint g3" cx="540" cy="540" r="433" pathLength="1000" stroke-width="1.2" stroke-dasharray="6 994" stroke-dashoffset="400"/></g><g fill="currentColor" font-family="Consolas,monospace" font-size="8" letter-spacing="3" opacity=".6"><text x="525" y="57">000</text><text x="998" y="525">090</text><text x="526" y="1035">180</text><text x="45" y="525">270</text></g></svg></div><div class="ui-plane"></div></div><header class="ui-header"><button onclick="ldCancel()" class="ui-brand" aria-label="NAZETORU 検索画面へ"><i aria-hidden="true"></i>NAZETORU</button><span>KNOWLEDGE INTERFACE</span></header>
 <div id="app"></div>
 <script>
 // RadStudy ロゴ（案C：放射ライン）SVG
@@ -527,13 +526,19 @@ function fixJ(s) {
   s = s.replace(/｛/g, "{").replace(/｝/g, "}");
   // 最初の { から、対応する } までを正確に抽出
   let depth=0,start=-1,end=-1,inS=false,esc=false;
-  for(let i=0;i<s.length;i++){
-    const c=s[i];
-    if(esc){esc=false;continue;}
-    if(c==="\\"){esc=true;continue;}
-    if(c==='"'){inS=!inS;continue;}
-    if(!inS&&c==="{"){if(depth===0)start=i;depth++;}
-    if(!inS&&c==="}"){depth--;if(depth===0){end=i;break;}}
+  for(let tries=0;;tries++){
+    depth=0;start=-1;end=-1;inS=false;esc=false;
+    for(let i=0;i<s.length;i++){
+      const c=s[i];
+      if(esc){esc=false;continue;}
+      if(c==="\\"){esc=true;continue;}
+      if(c==='"'){inS=!inS;continue;}
+      if(!inS&&c==="{"){if(depth===0)start=i;depth++;}
+      if(!inS&&c==="}"){depth--;if(depth===0){end=i;break;}}
+    }
+    // 2026-10-13：AIが余計な「}」を1つ混ぜると、ここで答えが終わったと判断して後ろの欄を黙って捨てていた。閉じた後にまだ「,」が続くなら（間に}があっても）、その}を取り除いて読み直す
+    if(end!==-1&&tries<3&&/^[\s}]*,/.test(s.slice(end+1))){s=s.slice(0,end)+s.slice(end+1);continue;}
+    break;
   }
   if(start===-1||end===-1)return s;
   let r="",iS=false,es=false;
@@ -935,6 +940,11 @@ function clearLoadTimer(){
 }
 // ▲▲▲ 変更② ここまで ▲▲▲
 
+function retryLost(){
+  // 2026-10-13：読み取れなかった欄があるときの再検索。履歴から開いた結果でも同じ疾患を検索し直す
+  const q=(_fbCtx&&_fbCtx.query)||(_fbCtx&&_fbCtx.result&&_fbCtx.result.disease)||"";
+  if(q) searchDisease(q); else retryLast();
+}
 function retryLast(){
   if(!_lastSearch){ renderSearch(); return; }
   if(_lastSearch.type==="symptom") searchSymptom(_lastSearch.q);
@@ -1881,6 +1891,10 @@ function renderResult(d){
   _fbCtx.mode = "detail"; _fbCtx.result = d;
   const cu=d.contrast_utility||{},fi=d.imaging_findings||{},cm=d.clinical_memo||{};
   const whyCt=whyCtx(d.why_ct),whyMri=whyCtx(d.why_mri);
+  // 2026-10-13：主な欄がキーごと無い＝AIの返事を途中までしか読めなかった。nullは正当なので対象外
+  const LOST_NAMES={ct_protocol:"CTプロトコル",mri_sequences:"MRI推奨シーケンス",alternative_imaging:"代替シーケンス・プロトコル",clinical_memo:"臨床メモ"};
+  const lostKeys=Object.keys(LOST_NAMES).filter(k=>!(k in d));
+  const lostNote=lostKeys.length?`<div style="font-size:13px;color:var(--warn);line-height:1.7;margin:0 0 12px;background:var(--warn-soft);border-radius:10px;padding:10px 12px">回答の一部（${lostKeys.map(k=>LOST_NAMES[k]).join("・")}）を読み取れませんでした。もう一度検索すると表示されることがあります。<div style="margin-top:8px"><button onclick="retryLost()" class="btn-sub">${ic("refresh",15,"var(--text)")}もう一度検索</button></div></div>`:"";
   const ugBadge=l=>ugBadgeHtml(UG[l]||{},"3px 10px");
   const ur=d.urgency_range,hasUr=ur&&ur.low&&ur.high&&ur.low!==ur.high;
   const badge=hasUr?`<span style="display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;row-gap:3px">${ugBadge(ur.low)}<span style="color:var(--text-2);font-weight:700;font-size:13px">〜</span>${ugBadge(ur.high)}</span>`:ugBadge(d.urgency);
@@ -1932,6 +1946,7 @@ function renderResult(d){
       <div class="res-side">
       <div id="ai-banner">${aiBannerHtml(d)}</div>
       ${strip}
+      ${lostNote}
       ${urgencyNote}
       ${d.description?`<div class="card" style="padding:16px 18px;margin-bottom:12px"><p class="mk-desc" onclick="this.classList.toggle('open')" style="font-size:14px;color:var(--text);line-height:1.8;cursor:pointer">${es(d.description)}</p>
         <a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(d.disease+" 画像所見 放射線")}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:var(--brand-2);text-decoration:none">${ic("extlink",14,"var(--brand-2)")}画像をGoogleで探す</a></div>`:""}
@@ -1953,6 +1968,7 @@ function renderResult(d){
           <button onclick="cmpStart()" class="btn-sub" style="width:100%;margin-bottom:12px">${ic("refresh",17,"var(--text)")}別の疾患と比べる</button>
           ${fbButtonHtml()}
           <button onclick="renderSearch()" class="btn-main">${ic("search",17,"#fff",2.2)}別の疾患を調べる</button>
+          <p style="margin-top:18px;font-size:12px;line-height:1.8;color:var(--text-3)">※本Webアプリは医療機器ではありません。表示内容は生成AIが作成した参考情報であり、誤りを含む可能性があります。</p>
         </div>
       </div>
       </div>
@@ -2356,7 +2372,7 @@ function adminToggle(target,on,btn){
   }).withFailureHandler(()=>adminLoad()).adminSetState(authCode(), target, on);
 }
 // 利用コードを渡すときの案内文
-function adminInviteText(r){ return "NAZETORU（β版）の利用コードをお送りします。\n\nURL："+r.url+"\n利用コード："+r.code+"\n期限："+(r.expiry||"なし")+"\n\n開くたびに入力が必要になることがあります（スマホなど）。このコードは控えておき、忘れないようにしてください。iPhoneでは入力後に「パスワードを保存」を選ぶと、次から自動入力できます。\nこのコードは"+r.name+"さん専用です。ほかの方には渡さないでください。"; }
+function adminInviteText(r){ return "NAZETORUの利用コードをお送りします。\n\nURL："+r.url+"\n利用コード："+r.code+"\n期限："+(r.expiry||"なし")+"\n\n開くたびに入力が必要になることがあります（スマホなど）。このコードは控えておき、忘れないようにしてください。iPhoneでは入力後に「パスワードを保存」を選ぶと、次から自動入力できます。\nこのコードは"+r.name+"さん専用です。ほかの方には渡さないでください。"; }
 // ----- 利用の申請（コードを持っていない人が入力画面から送る） -----
 function renderApply(){
   setHome(false);
