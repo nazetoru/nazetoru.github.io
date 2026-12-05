@@ -2191,7 +2191,7 @@ try{ google.script.url.getLocation(l=>{ _adminUrl=!!(l&&l.parameter&&l.parameter
 function authStart(){
   let c="";
   try { c = localStorage.getItem(AUTH_KEY) || ""; } catch(e) {}
-  if(!c){ renderGate(""); return; }
+  if(!c){ renderIntro(); return; }
   let me={};
   try { me = JSON.parse(localStorage.getItem(AUTH_KEY+"_me") || "{}") || {}; } catch(e) {}
   _auth = { code:c, name:me.name||"", admin:!!me.admin };
@@ -2209,6 +2209,43 @@ function authLost(msg){
   authClear();
   _searchSeq++; _ld=null;
   renderGate(msg||"利用コードを確認できませんでした。もう一度入力してください。");
+}
+// NAZETORUの概要（初めて開いた人向け）。読んでから「利用コードを入力する」か「利用を申請する」へ進む
+function renderIntro(){
+  clearLoadTimer();
+  setHome(true);
+  const li=t=>`<li style="margin:0 0 6px">${t}</li>`;
+  const sec=(h,body)=>`<div style="border-top:1px solid var(--hl-line);padding:14px 0 4px;text-align:left"><div style="font-size:13px;font-weight:700;color:var(--hl-text);margin-bottom:8px">${h}</div>${body}</div>`;
+  const ul=a=>`<ul style="margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.75;color:var(--hl-dim)">${a.map(li).join("")}</ul>`;
+  document.getElementById("app").innerHTML = `
+    <div class="home fade-in">
+      <div class="ui-signal">ABOUT</div>
+      <h1 class="ui-title">NAZETORU</h1>
+      <p class="ui-intro">「なぜ、その検査で、その撮り方をするのか」を学ぶための、診療放射線技師向けの学習ツールです。</p>
+      <div style="max-width:560px;margin:8px auto 0">
+        ${sec("できること",ul([
+          "疾患名を入れると、推奨される画像検査とその順番、造影剤の有用性、画像所見、CTプロトコル・MRIシーケンス、代わりの撮り方、臨床メモをまとめて表示します",
+          "CTの相やMRIのシーケンスごとに「なぜそれを撮るのか」を説明します",
+          "症状から考えられる疾患の候補を挙げ、そこから詳しく調べられます",
+          "2つの疾患を並べて比べられます"
+        ]))}
+        ${sec("使う場面",ul([
+          "検査や疾患の予習・復習",
+          "勉強会や、後輩に説明するときの準備"
+        ]))}
+        ${sec("ご注意",ul([
+          "表示する内容はAIが作成した参考情報です。誤りを含むことがあります。必ず成書や施設の基準で確かめてください",
+          "医療機器ではありません。検査や診療の判断には使わないでください",
+          "入力した内容は外部のAIサービスに送信されます。患者さんの氏名・IDなど、個人を特定できる情報は入力しないでください"
+        ]))}
+        ${sec("使い始めるには",`<p style="margin:0;font-size:13.5px;line-height:1.75;color:var(--hl-dim)">医療従事者の方が対象です。使うには利用コードが必要です。お持ちでない方は「利用を申請する」から申請してください。管理者が確認してからコードをお送りします。</p>`)}
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+          <button class="btn-main" onclick="renderGate('')">利用コードを入力する</button>
+          <button class="btn-sub" onclick="renderApply()">利用を申請する</button>
+        </div>
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
 }
 function renderGate(msg){
   clearLoadTimer();
@@ -2232,7 +2269,7 @@ function renderGate(msg){
         <p class="home-hint"><strong>利用コードは使うたびに入力が必要になることがあります。メモなどに控えて、忘れないようにしてください</strong>。忘れたときは、下の「利用を申請する」から、ひとこと欄に「コードを忘れた」と書いて送ってください。</p>
         <p class="home-hint">初回に「パスワードを保存」を選ぶと、次から入力欄をタップするだけで自動入力できます（iPhoneなど）。コードをお持ちでない方は、下から申請できます。</p>
       </form>
-      <div class="auth-bar" style="justify-content:center"><button style="margin-left:0;font-size:13px" onclick="renderApply()">利用を申請する</button></div>
+      <div class="auth-bar" style="justify-content:center"><button style="margin-left:0;font-size:13px" onclick="renderApply()">利用を申請する</button><button style="font-size:13px" onclick="renderIntro()">NAZETORUについて</button></div>
     </div>`;
   window.scrollTo(0,0);
 }
@@ -2259,18 +2296,18 @@ function authSubmit(){
 // トップ画面の一番下に出す1行（誰のコードで使っているか・入れ直し・管理者は管理画面へ）
 function authBarHtml(){
   if(!_auth.code) return "";
-  return `<div class="auth-bar" id="auth-bar"><span>${_auth.name?es(_auth.name)+" さんの利用コードで利用中":"利用コードで利用中"}</span><span>${_auth.admin?`<button onclick="renderAdmin()">利用者の管理${_auth.applies?"（申請"+_auth.applies+"件）":""}</button>`:""}<button id="auth-out" onclick="authLogout()">コードを入れ直す</button></span></div>`;
+  return `<div class="auth-bar" id="auth-bar"><span>${_auth.name?es(_auth.name)+" さんの利用コードで利用中":"利用コードで利用中"}</span><span>${_auth.admin?`<button onclick="renderAdmin()">利用者の管理${_auth.applies?"（申請"+_auth.applies+"件）":""}</button>`:""}<button id="auth-out" onclick="authLogout()">ログアウト</button></span></div>`;
 }
 let _authOutArm = false;
 function authLogout(){
   const b=document.getElementById("auth-out");
   if(!_authOutArm){
     _authOutArm=true;
-    if(b){ b.textContent="もう一度タップで消す"; b.style.color="#ffb7b7"; }
-    setTimeout(()=>{ _authOutArm=false; const x=document.getElementById("auth-out"); if(x){ x.textContent="コードを入れ直す"; x.style.color=""; } },2500);
+    if(b){ b.textContent="もう一度タップでログアウト"; b.style.color="#ffb7b7"; }
+    setTimeout(()=>{ _authOutArm=false; const x=document.getElementById("auth-out"); if(x){ x.textContent="ログアウト"; x.style.color=""; } },2500);
     return;
   }
-  _authOutArm=false; authClear(); renderGate("");
+  _authOutArm=false; authClear(); renderIntro();
 }
 
 // ----- 管理画面（管理者のコードで入ったときだけ） -----
