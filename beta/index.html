@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="f5f18a5729">
+<meta name="nz-ver" content="44fec6ac66">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -2219,6 +2219,12 @@ function renderIntro(){
           "症状から考えられる疾患の候補を挙げ、そこから詳しく調べられます",
           "2つの疾患を並べて比べられます"
         ]))}
+        ${sec("画面の例",`<p style="margin:0 0 10px;font-size:12.5px;line-height:1.7;color:var(--hl-dim)">「急性虫垂炎」で調べたときの画面です（AIが作った答えをそのまま載せています）。横にスライドできます。画像を押すと大きく開きます。</p>
+          <div style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:8px;align-items:flex-start">${[
+            ["demo-1.jpg","疾患名で調べると、推奨される検査とその順番、緊急度の目安がまとめて出ます"],
+            ["demo-2.jpg","CTの撮り方と、それぞれ「なぜそう撮るのか」（Focusを入れたところ）"],
+            ["demo-3.jpg","MRIのシーケンスごとに「なぜそれを撮るのか」"]
+          ].map(([f,c])=>`<figure style="flex:0 0 72%;max-width:250px;margin:0;scroll-snap-align:start"><a href="${f}" target="_blank" rel="noopener"><img src="${f}" alt="${c}" loading="lazy" style="display:block;width:100%;height:auto;border:1px solid var(--hl-line)"></a><figcaption style="margin-top:6px;font-size:12px;line-height:1.6;color:var(--hl-dim)">${c}</figcaption></figure>`).join("")}</div>`)}
         ${sec("使う場面",ul([
           "検査や疾患の予習・復習",
           "勉強会や、後輩に説明するときの準備"
