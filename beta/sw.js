@@ -1,4 +1,4 @@
-const C="nazetoru-beta-aaaef45ab1";
+const C="nazetoru-beta-3aa80b82bf";
 const MINE=k=>k.startsWith("nazetoru-beta-");  /* 同じドメインの本番（/）とβ（/beta/）で、相手の控えを消さない */
 const SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())); });

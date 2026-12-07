@@ -44,7 +44,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="ad67f2847f">
+<meta name="nz-ver" content="c565234e0c">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -881,7 +881,7 @@ function ldServerMsg(e){
   if(e.k==="recv") return ["サーバに届きました"];
   // 使うモデルはサーバの設定で変わる（Gemini以外もある）ので「AI」と書く（2026-11-23）
   if(e.k==="send") return [e.n>1?"AIに再度問い合わせました（"+e.n+"回目）":"AIに問い合わせました","AIが答えを作っています…"];
-  if(e.k==="retry") return [e.c===429?"AIの回数制限に当たりました。"+e.w+"秒待って再試行":(e.c===503?"AIが混み合っています。"+e.w+"秒待って再試行":"AI側の失敗（"+e.c+"）。"+e.w+"秒待って再試行"), true];
+  if(e.k==="retry") return [e.c===429?"AIが混み合っているので、順番を待っています（"+e.w+"秒後にもう一度聞きます）":(e.c===503?"AIが混み合っています。"+e.w+"秒待って再試行":"AI側の失敗（"+e.c+"）。"+e.w+"秒待って再試行"), true];
   if(e.k==="got") return ["答えを受け取りました"];
   return null;
 }
