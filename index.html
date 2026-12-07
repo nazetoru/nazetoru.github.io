@@ -44,7 +44,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="e02dd76393">
+<meta name="nz-ver" content="793a04cbec">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -2189,7 +2189,24 @@ function adminUrlOpen_(){
   _adminOpened=true; renderAdmin();
 }
 try{ google.script.url.getLocation(l=>{ _adminUrl=!!(l&&l.parameter&&l.parameter.admin==="1"); adminUrlOpen_(); }); }catch(e){}
+function applyConfirmOpen(t){
+  try{ history.replaceState(null,"",location.pathname); }catch(e){}
+  setHome(false);
+  clearLoadTimer();
+  const box=(title,body)=>`<div style="padding:16px" class="fade-in pg-narrow"><div class="card" style="padding:18px"><p style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">${title}</p><p style="font-size:13px;color:var(--text-2);line-height:1.8;margin-bottom:16px">${body}</p><button class="btn-sub" style="width:100%" onclick="renderGate('')">コードの入力へ</button></div></div>`;
+  document.getElementById("app").innerHTML=box("確認しています…","少しお待ちください。");
+  google.script.run.withSuccessHandler(r=>{
+    const a=document.getElementById("app"); if(!a) return;
+    if(!r||!r.ok){ a.innerHTML=box("確認できませんでした",es((r&&r.error)||"もう一度お試しください。")); return; }
+    a.innerHTML=r.issued
+      ?(r.sent!==false?box("申請が完了しました","利用コードを<b>メールでお送りしました</b>。届いたコードを入力してください。<br>届かないときは、迷惑メールのフォルダも見てください。")
+        :box("申請が完了しました","利用コードは発行しましたが、メールを送れませんでした。管理者からあらためてお送りしますので、お待ちください。"))
+      :box("メールアドレスを確認しました","申請を受け付けました。管理者が確認してから利用コードをお送りします。<b>数日かかることがあります</b>ので、お待ちください。");
+  }).withFailureHandler(()=>{ const a=document.getElementById("app"); if(a) a.innerHTML=box("確認できませんでした","通信に失敗しました。メールのリンクをもう一度開いてください。"); }).applyConfirm(t);
+}
 function authStart(){
+  const cf=new URLSearchParams(location.search).get("confirm");
+  if(cf){ applyConfirmOpen(cf); return; }
   let c="";
   try { c = localStorage.getItem(AUTH_KEY) || ""; } catch(e) {}
   if(!c){ renderIntro(); return; }
@@ -2430,15 +2447,16 @@ function renderApply(){
         <div style="font-size:13px;color:var(--on-brand-2);margin-top:4px">医療従事者の方が対象です</div>
       </div>
       <div class="card" id="ap-card" style="padding:18px;margin-bottom:14px">
-        <p style="font-size:13px;color:var(--text-2);line-height:1.8;margin-bottom:16px">管理者が内容を確認し、利用できる方には、書いていただいた連絡先へ利用コードをお送りします。</p>
+        <div style="font-size:13px;color:var(--text);line-height:1.8;margin-bottom:16px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--tint)">NAZETORUは<b>半自動の承認</b>です。送信後、入力したメールアドレスに確認のメールが届きます。リンクを開くと、職種によってはすぐに利用コードをお送りしますが、管理者が確認してからお送りする場合は<b>数日かかることがあります</b>。</div>
         <label for="ap-name" style="${AD_LBL}">名前（必須）</label>
         <input id="ap-name" maxlength="60" autocomplete="name" style="${AD_INP}">
         <label for="ap-job" style="${AD_LBL}">職種（必須）</label>
-        <input id="ap-job" maxlength="60" autocomplete="off" style="${AD_INP}" placeholder="例：診療放射線技師">
+        <select id="ap-job" style="${AD_INP}" onchange="apJobChange()"><option value="">選んでください</option>${AP_JOBS.map(j=>`<option>${j}</option>`).join("")}<option value="__other">その他</option></select>
+        <input id="ap-job-other" maxlength="50" autocomplete="off" style="${AD_INP};margin-top:-6px" placeholder="職種を書いてください" hidden>
         <label for="ap-org" style="${AD_LBL}">勤務先（必須）</label>
         <input id="ap-org" maxlength="120" autocomplete="organization" style="${AD_INP}">
-        <label for="ap-contact" style="${AD_LBL}">連絡先（必須）</label>
-        <input id="ap-contact" maxlength="120" autocomplete="email" style="${AD_INP}" placeholder="メールアドレスなど">
+        <label for="ap-contact" style="${AD_LBL}">メールアドレス（必須）</label>
+        <input id="ap-contact" type="email" maxlength="120" autocomplete="email" inputmode="email" style="${AD_INP}" placeholder="例：name@example.com">
         <label for="ap-note" style="${AD_LBL}">ひとこと（任意）</label>
         <textarea id="ap-note" maxlength="300" style="${ta}" placeholder="管理者との関係、使いたい理由など"></textarea>
         <button class="btn-main" id="ap-send" onclick="applySend()">申請を送る</button>
@@ -2448,20 +2466,31 @@ function renderApply(){
     </div>`;
   window.scrollTo(0,0);
 }
+// 職種の一覧。サーバの AUTO_JOBS にある職種（とその学生）は、メールの確認のあと自動でコードを送る。ほかは管理者が手で決める
+const AP_JOBS = ["診療放射線技師","医師","歯科医師","看護師","准看護師","臨床検査技師","臨床工学技士","救急救命士","薬剤師","理学療法士","作業療法士","言語聴覚士","歯科衛生士","医療事務・医師事務作業補助",
+  "学生（診療放射線技師）","学生（医師）","学生（歯科医師）","学生（看護師）","学生（臨床検査技師）","学生（臨床工学技士）","学生（救急救命士）","学生（薬剤師）","学生（その他の医療職）"];
+function apJobChange(){
+  const o=document.getElementById("ap-job-other"), j=document.getElementById("ap-job");
+  if(o&&j){ o.hidden=j.value!=="__other"; if(!o.hidden) o.focus(); }
+}
 function applySend(){
   const g=id=>((document.getElementById(id)||{}).value||"").trim();
   const msg=document.getElementById("ap-msg"), btn=document.getElementById("ap-send");
-  const d={ name:g("ap-name"), job:g("ap-job"), org:g("ap-org"), contact:g("ap-contact"), note:g("ap-note") };
-  if(!d.name||!d.job||!d.org||!d.contact){ if(msg) msg.textContent="名前・職種・勤務先・連絡先を入力してください。"; return; }
+  const jv=g("ap-job"), jo=g("ap-job-other");
+  const d={ name:g("ap-name"), job:jv==="__other"?(jo?"その他："+jo:""):jv, org:g("ap-org"), contact:g("ap-contact"), note:g("ap-note") };
+  if(!d.name||!d.job||!d.org||!d.contact){ if(msg) msg.textContent="名前・職種・勤務先・メールアドレスを入力してください。"; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contact)){ if(msg) msg.textContent="メールアドレスの形になっていません。もう一度確かめてください。"; return; }
   if(msg) msg.textContent="";
   if(btn){ btn.disabled=true; btn.textContent="送信中…"; }
   const back=m=>{ if(btn){ btn.disabled=false; btn.textContent="申請を送る"; } if(msg) msg.textContent=m; };
   google.script.run.withSuccessHandler(r=>{
     if(!r||!r.ok){ back((r&&r.error)||"送信できませんでした。もう一度お試しください。"); return; }
     const c=document.getElementById("ap-card");
-    if(c) c.innerHTML=`<p style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">申請を受け付けました</p>
-      <p style="font-size:13px;color:var(--text-2);line-height:1.8;margin-bottom:16px">管理者が確認します。利用できる方には、書いていただいた連絡先へ利用コードをお送りします。</p>
-      <button class="btn-sub" style="width:100%" onclick="renderGate('')">コードの入力に戻る</button>`;
+    if(c) c.innerHTML=r.confirm?`<p style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">確認のメールを送りました</p>
+      <p style="font-size:13px;color:var(--text-2);line-height:1.8;margin-bottom:16px">${es(d.contact)} に「【NAZETORU】メールアドレスの確認」が届きます。<b>24時間以内にメールのリンクを開くと、申請が完了します。</b><br>届かないときは、迷惑メールのフォルダも見てください。</p>`
+      :`<p style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">申請を受け付けました</p>
+      <p style="font-size:13px;color:var(--text-2);line-height:1.8;margin-bottom:16px">管理者が確認します。利用できる方には、書いていただいた連絡先へ利用コードをお送りします。</p>`;
+    if(c) c.innerHTML+=`<button class="btn-sub" style="width:100%" onclick="renderGate('')">コードの入力に戻る</button>`;
     window.scrollTo(0,0);
   }).withFailureHandler(()=>back("通信に失敗しました。もう一度お試しください。")).applySubmit(d);
 }
@@ -2487,22 +2516,36 @@ function adminAppliesLoad(){
         <div style="display:flex;gap:8px">
           <button class="btn-main" style="flex:1;padding:10px" onclick="adminApplyGo(${i},'issue',this)">${a.registered?"差し替えて発行":"発行する"}</button>
           ${a.registered?`<button class="btn-sub" style="flex:1;padding:10px;font-size:13px" onclick="adminApplyGo(${i},'issueNew',this)">別の人として発行</button>`:""}
-          <button class="btn-sub" style="flex:none;padding:10px 14px;font-size:13px" onclick="adminApplyGo(${i},'reject',this)">見送る</button>
+          <button class="btn-sub" style="flex:none;padding:10px 14px;font-size:13px" onclick="adminRejectOpen(${i})">見送る</button>
+        </div>
+        <div id="ap-rej-${i}" hidden style="margin-top:10px;padding:12px;border:1px solid var(--line-strong);border-radius:10px">
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">見送る理由（相手に送る文面に入ります）</div>
+          ${Object.keys(REJECT_LABEL).map(k=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);padding:7px 0"><input type="radio" name="ap-rr-${i}" value="${k}" style="width:18px;height:18px">${REJECT_LABEL[k]}</label>`).join("")}
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn-sub" style="flex:1;padding:10px;font-size:13px;color:var(--danger)" onclick="adminApplyGo(${i},'reject',this)">この理由で見送る</button>
+            <button class="btn-sub" style="flex:none;padding:10px 14px;font-size:13px" onclick="adminRejectOpen(${i},true)">やめる</button>
+          </div>
         </div>
       </div>`).join("");
   }).withFailureHandler(()=>{ const el=document.getElementById("ap-list"); if(el) el.textContent="申請を取得できませんでした。"; }).adminApplies(authCode());
 }
-let _adRejectArm = -1;
+// 見送る理由（サーバの REJECT_REASONS と同じキー。文面はサーバが作る）
+const REJECT_LABEL = { medical:"医療従事者ではないため", target:"利用対象者としてそぐわないため", overall:"総合的に判断した結果" };
+let _adReject = null;
+function adminRejectOpen(i,close){
+  const box=document.getElementById("ap-rej-"+i); if(!box) return;
+  box.hidden=!!close;
+  if(!close) box.scrollIntoView({block:"nearest"});
+}
 function adminApplyGo(i,action,btn){
   const a=_adApplies[i]; if(!a) return;
   const msg=document.getElementById("ap-admin-msg");
-  if(action==="reject"&&_adRejectArm!==i){
-    _adRejectArm=i;
-    if(btn){ btn.textContent="もう一度タップで見送る"; btn.style.color="var(--danger)"; }
-    setTimeout(()=>{ if(_adRejectArm===i){ _adRejectArm=-1; if(btn&&btn.isConnected){ btn.textContent="見送る"; btn.style.color=""; } } },2500);
-    return;
+  let reason="";
+  if(action==="reject"){
+    const r=document.querySelector(`input[name="ap-rr-${i}"]:checked`);
+    if(!r){ if(msg) msg.textContent="見送る理由を選んでください。"; const box=document.getElementById("ap-rej-"+i); if(box) box.scrollIntoView({block:"nearest"}); return; }
+    reason=r.value;
   }
-  _adRejectArm=-1;
   if(msg) msg.textContent="";
   const noExp=!!(document.getElementById("ap-noexp-"+i)||{}).checked;
   if(btn){ btn.disabled=true; btn.textContent="…"; }
@@ -2519,8 +2562,18 @@ function adminApplyGo(i,action,btn){
       </div>`;
       adminLoad();
     }
+    if(action==="reject"&&r.rejected){
+      _adReject=r;
+      const box=document.getElementById("ap-new");
+      if(box) box.innerHTML=`<div style="margin:6px 0 14px;padding:14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--tint)">
+        <div style="font-size:12px;color:var(--text-2)">${es(r.name)} さんの申請を見送りました（理由：${es(r.reason)}）</div>
+        <div style="font-size:13px;color:var(--text-2);margin:6px 0 8px;word-break:break-all">送り先：${es(r.contact||"")}${r.isMail?"":"（メールアドレスではないので、文面をコピーして送ってください）"}</div>
+        <div style="font-size:13px;color:var(--text);white-space:pre-wrap;line-height:1.7;padding:10px;border:1px solid var(--line-soft);border-radius:8px;margin-bottom:10px">件名：${es(r.subject)}\n\n${es(r.body)}</div>
+        <button class="btn-sub" style="width:100%" onclick="copyText_(_adReject.body,this)">文面をコピー</button>
+      </div>`;
+    }
     adminAppliesLoad();
-  }).withFailureHandler(()=>{ if(msg) msg.textContent="通信に失敗しました。もう一度お試しください。"; adminAppliesLoad(); }).adminApplyDecide(authCode(), a.row, a.at, action, { noExpiry:noExp });
+  }).withFailureHandler(()=>{ if(msg) msg.textContent="通信に失敗しました。もう一度お試しください。"; adminAppliesLoad(); }).adminApplyDecide(authCode(), a.row, a.at, action, { noExpiry:noExp, reason:reason });
 }
 
 function adminExtendGo(target,btn){
