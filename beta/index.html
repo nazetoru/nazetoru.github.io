@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="02a827c33f">
+<meta name="nz-ver" content="308adfab90">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -2251,7 +2251,7 @@ function renderIntro(){
           "医療機器ではありません。検査や診療の判断には使わないでください",
           "入力した内容は外部のAIサービスに送信されます。患者さんの氏名・IDなど、個人を特定できる情報は入力しないでください"
         ]))}
-        ${sec("使い始めるには",`<p style="margin:0;font-size:13.5px;line-height:1.75;color:var(--hl-dim)">医療従事者の方が対象です。使うには利用コードが必要です。お持ちでない方は「利用を申請する」から申請してください。管理者が確認してからコードをお送りします。</p>`)}
+        ${sec("使い始めるには",`<p style="margin:0;font-size:13.5px;line-height:1.75;color:var(--hl-dim)">医療従事者の方が対象で、利用は無料です。使うには利用コードが必要です。お持ちでない方は「利用を申請する」から申請してください。職種によってはすぐにコードをお送りしますが、管理者が確認する場合は数日かかることがあります。</p>`)}
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
           <button class="btn-main" onclick="renderGate('')">利用コードを入力する</button>
           <button class="btn-sub" onclick="renderApply()">利用を申請する</button>
@@ -2266,7 +2266,7 @@ function renderGate(msg){
   document.getElementById("app").innerHTML = `
     <div class="home fade-in">
       <div class="ui-signal">ACCESS CODE</div><div class="ui-core" aria-hidden="true"></div>
-      <h1 class="ui-title">利用コードを入力</h1><p class="ui-intro">医療従事者の学習用ツールです。利用コードをお持ちの方だけが使えます。</p>
+      <h1 class="ui-title">利用コードを入力</h1><p class="ui-intro">医療従事者のための、無料の学習用ツールです。利用コードをお持ちの方だけが使えます。</p>
       <!-- コードが正しいと分かってから、本当にフォームを送る（2026-11-23）。送り先は見えない枠の空ページで、コードはどこにも送らない。
            iPhoneなどの「パスワードを保存しますか」は、フォームが送られたときに出るため。確認ボタンは送信ボタンにしない（間違ったコードで保存を聞かれないように） -->
       <iframe name="ac-sink" title="" aria-hidden="true" tabindex="-1" style="display:none"></iframe>
@@ -2436,7 +2436,7 @@ function renderApply(){
         <div style="font-size:13px;color:var(--on-brand-2);margin-top:4px">医療従事者の方が対象です</div>
       </div>
       <div class="card" id="ap-card" style="padding:18px;margin-bottom:14px">
-        <div style="font-size:13px;color:var(--text);line-height:1.8;margin-bottom:16px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--tint)">NAZETORUは<b>半自動の承認</b>です。送信後、入力したメールアドレスに確認のメールが届きます。リンクを開くと、職種によってはすぐに利用コードをお送りしますが、管理者が確認してからお送りする場合は<b>数日かかることがあります</b>。</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.8;margin-bottom:16px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--tint)">NAZETORUの利用は<b>無料</b>です。承認は<b>半自動</b>です。送信後、入力したメールアドレスに確認のメールが届きます。リンクを開くと、職種によってはすぐに利用コードをお送りしますが、管理者が確認してからお送りする場合は<b>数日かかることがあります</b>。</div>
         <label for="ap-name" style="${AD_LBL}">名前（必須）</label>
         <input id="ap-name" maxlength="60" autocomplete="name" style="${AD_INP}">
         <label for="ap-job" style="${AD_LBL}">職種（必須）</label>
