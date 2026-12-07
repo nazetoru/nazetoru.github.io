@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="3aa80b82bf">
+<meta name="nz-ver" content="bb194b8245">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -2526,7 +2526,7 @@ function adminAppliesLoad(){
           <button class="btn-sub" style="flex:none;padding:10px 14px;font-size:13px" onclick="adminRejectOpen(${i})">見送る</button>
         </div>
         <div id="ap-rej-${i}" hidden style="margin-top:10px;padding:12px;border:1px solid var(--line-strong);border-radius:10px">
-          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">見送る理由（相手に送る文面に入ります）</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">見送る理由（この理由の文面を、相手にメールで送ります）</div>
           ${Object.keys(REJECT_LABEL).map(k=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);padding:7px 0"><input type="radio" name="ap-rr-${i}" value="${k}" style="width:18px;height:18px">${REJECT_LABEL[k]}</label>`).join("")}
           <div style="display:flex;gap:8px;margin-top:8px">
             <button class="btn-sub" style="flex:1;padding:10px;font-size:13px;color:var(--danger)" onclick="adminApplyGo(${i},'reject',this)">この理由で見送る</button>
@@ -2564,8 +2564,8 @@ function adminApplyGo(i,action,btn){
       if(box) box.innerHTML=`<div style="margin:6px 0 14px;padding:14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--tint)">
         <div style="font-size:12px;color:var(--text-2)">${es(r.name)} さんの${r.replaced?"新しい":""}利用コード（期限：${es(r.expiry||"なし")}）${r.replaced?"。前のコードは使えなくなりました":""}</div>
         <div style="font:700 22px Consolas,monospace;color:var(--text);letter-spacing:.08em;margin:6px 0 8px">${es(r.code)}</div>
-        <div style="font-size:13px;color:var(--text-2);margin-bottom:12px;word-break:break-all">送り先：${es(r.contact||"")}</div>
-        <button class="btn-sub" style="width:100%" onclick="copyText_(_adInvite,this)">案内文をコピー</button>
+        <div style="font-size:13px;color:${r.sent===false?"var(--danger)":"var(--text-2)"};margin-bottom:12px;word-break:break-all">${r.sent===true?"コードのお知らせを "+es(r.contact||"")+" にメールで送りました（送り主：NAZETORU）":(r.sent===false?"メールを送れませんでした。案内文をコピーして "+es(r.contact||"")+" に送ってください":"送り先："+es(r.contact||"")+"（メールアドレスではないので、案内文をコピーして送ってください）")}</div>
+        <button class="btn-sub" style="width:100%" onclick="copyText_(_adInvite,this)">案内文をコピー${r.sent===true?"（控え）":""}</button>
       </div>`;
       adminLoad();
     }
@@ -2574,7 +2574,7 @@ function adminApplyGo(i,action,btn){
       const box=document.getElementById("ap-new");
       if(box) box.innerHTML=`<div style="margin:6px 0 14px;padding:14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--tint)">
         <div style="font-size:12px;color:var(--text-2)">${es(r.name)} さんの申請を見送りました（理由：${es(r.reason)}）</div>
-        <div style="font-size:13px;color:var(--text-2);margin:6px 0 8px;word-break:break-all">送り先：${es(r.contact||"")}${r.isMail?"":"（メールアドレスではないので、文面をコピーして送ってください）"}</div>
+        <div style="font-size:13px;color:${r.sent===false?"var(--danger)":"var(--text-2)"};margin:6px 0 8px;word-break:break-all">${r.sent===true?"この文面を "+es(r.contact||"")+" にメールで送りました（送り主：NAZETORU）":(r.sent===false?"メールを送れませんでした。文面をコピーして "+es(r.contact||"")+" に送ってください":"送り先："+es(r.contact||"")+"（メールアドレスではないので、文面をコピーして送ってください）")}</div>
         <div style="font-size:13px;color:var(--text);white-space:pre-wrap;line-height:1.7;padding:10px;border:1px solid var(--line-soft);border-radius:8px;margin-bottom:10px">件名：${es(r.subject)}\n\n${es(r.body)}</div>
         <button class="btn-sub" style="width:100%" onclick="copyText_(_adReject.body,this)">文面をコピー</button>
       </div>`;
