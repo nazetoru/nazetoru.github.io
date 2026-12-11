@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="c106a9c3cf">
+<meta name="nz-ver" content="f5445c2d22">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -862,6 +862,10 @@ function techLoad(){
   }catch(e){ _techLoading=false; _techErr="読み込めませんでした。"; }
 }
 function techNorm(t){ return String(t||"").toLowerCase().replace(/[\s　]/g,"").replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)); }
+const TECH_STOP=/撮影|撮像|撮る|撮り方|撮り|するのは|する|とは|なぜ|理由|目的|意味|ため|違い|について|教えて|何|って|ですか|ます|で|を|の|は|が|に|と|も|や|か/g;
+function techTokens(q){
+  return String(q||"").split(/[\s　、。，,・\/／?？!！「」()（）]+/).map(techNorm).join(" ").replace(TECH_STOP," ").split(" ").filter(Boolean);
+}
 function techShow(){
   const el=document.getElementById('tech-area'); if(!el) return;
   const hist=document.querySelector('.home > .home-hist'), h2=document.querySelector('.home > .home-h2');
@@ -871,11 +875,12 @@ function techShow(){
     if(_techErr){ el.innerHTML=`<p class="tech-note">${es(_techErr)}</p><button type="button" class="home-tab" style="flex:none;padding:7px 14px" onclick="_techErr='';techLoad();techShow()">もう一度読み込む</button>`; return; }
     el.innerHTML=`<p class="tech-note">読み込んでいます…</p>`; techLoad(); return;
   }
-  const q=techNorm(_techQ);
-  const items=_techList.filter(t=>!q||techNorm(t.q+t.cat+(t.a||[]).join("")).indexOf(q)>=0);
+  const toks=techTokens(_techQ);
+  let items=_techList.filter(t=>{ const h=techNorm(t.q+t.cat+(t.a||[]).join("")+(t.kw||[]).join("")); return toks.every(k=>h.indexOf(k)>=0); });
+  const none=toks.length>0&&!items.length; if(none) items=_techList;
   let html=`<p class="tech-note">技師がよく抱く「なぜこの撮り方？」を集めました。人が内容を確認したものだけを載せています。</p>`;
   if(!_techList.length) html+=`<p class="tech-note">まだ確認が済んだ項目がありません。</p>`;
-  else if(!items.length) html+=`<p class="tech-note">「${es(_techQ)}」に当てはまる項目はありません。</p>`;
+  else if(none) html+=`<p class="tech-note">「${es(_techQ)}」に当てはまる項目は見つかりませんでした。全部の項目を表示しています。</p>`;
   let cat="";
   items.forEach(t=>{
     if(t.cat!==cat){ cat=t.cat; html+=`<div class="home-h2" style="display:flex"><span>${es(cat)}</span></div>`; }
