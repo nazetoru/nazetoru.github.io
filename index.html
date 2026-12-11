@@ -44,7 +44,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="c058c2967e">
+<meta name="nz-ver" content="d92c97dd4f">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -203,6 +203,25 @@ html.is-home,html.is-home body{background:radial-gradient(ellipse at 50% 12%,#14
 .home-chip>button{background:transparent;border:none;font-family:var(--font);color:var(--hl-text);font-size:13px;padding:7px 4px 7px 10px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-chip>button i{font-style:normal;color:var(--hl);margin-right:6px}
 .home-chip>button.x{color:var(--hl-dim);padding:7px 9px 7px 6px;font-size:12px}
+.tech-area{position:relative;margin-top:4px}
+.tech-note{font-size:12px;color:var(--hl-dim);margin:10px 2px;line-height:1.7}
+.tech-item{border:1px solid var(--hl-line);border-radius:4px;background:var(--hl-panel);margin-bottom:6px}
+.tech-q{display:flex;gap:8px;align-items:flex-start;width:100%;background:transparent;border:none;font-family:var(--font);color:var(--hl-text);font-size:14px;font-weight:700;line-height:1.6;padding:10px 12px;text-align:left}
+.tech-q i{font-style:normal;color:var(--hl);flex-shrink:0;transition:transform .18s}
+.tech-item.open .tech-q i{transform:rotate(90deg)}
+.tech-a{display:none;padding:0 12px 12px 30px;color:var(--hl-text);font-size:13.5px;line-height:1.85}
+.tech-item.open .tech-a{display:block}
+.tech-a p{margin:0 0 6px}
+.tech-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;margin:2px 0 8px}
+.tech-badge.ok{color:#06180f;background:#a3e3c7}
+.tech-badge.draft{color:#3a2600;background:#f0c24a}
+.tech-ai{margin:8px 0 4px;padding:7px 9px;border-left:3px solid var(--hl-line);font-size:12px;color:var(--hl-dim);line-height:1.7;white-space:pre-wrap}
+.tech-jd{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tech-jd button{flex:1;min-width:72px;font-family:var(--font);font-size:14px;font-weight:700;color:var(--hl-text);background:transparent;border:1px solid var(--hl-line);border-radius:4px;padding:10px 6px}
+.tech-jd button.ok{border-color:#a3e3c7;color:#a3e3c7}
+.tech-jd-st{font-size:12px;color:var(--hl-dim);margin-top:8px}
+.tech-dz{margin-top:8px;font-size:12px;color:var(--hl-dim)}
+.tech-dz button{font-family:var(--font);font-size:12.5px;color:var(--hl-text);background:transparent;border:1px solid var(--hl-line);border-radius:4px;padding:5px 9px;margin:4px 6px 0 0}
 .home-foot{display:flex;gap:8px;margin-top:20px;position:relative}
 .home .disclaimer-toggle{background:var(--hl-panel);border:1px solid var(--hl-line);box-shadow:none;border-radius:4px;color:var(--hl-text);font-size:13px;padding:11px 12px}
 .home .disclaimer-toggle.open{border-radius:4px 4px 0 0;border-bottom-color:transparent}
@@ -732,17 +751,23 @@ function setHome(on){ document.documentElement.classList.toggle("is-home", !!on)
 function homeTab(m){
   _homeMode=m;
   document.querySelectorAll('.home-tab').forEach(b=>{b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-pressed',String(b.dataset.m===m));});
-  const q=document.getElementById('hq'); if(q){ q.placeholder=m==='symptom'?'症状・所見を入力':'疾患名を入力'; if(m==='disease') q.setAttribute('list','dlist'); else q.removeAttribute('list'); }
-  const label=document.getElementById('query-label'); if(label) label.textContent=m==='symptom'?'症状・所見':'疾患名';
+  const q=document.getElementById('hq'); if(q){ q.placeholder=homePh(m); if(m==='disease') q.setAttribute('list','dlist'); else q.removeAttribute('list'); }
+  const label=document.getElementById('query-label'); if(label) label.textContent=homeLabel(m);
+  const go=document.querySelector('.ui-go'); if(go&&go.firstChild) go.firstChild.textContent=m==='tech'?'絞り込む':'検索';
   const ex=document.getElementById('ui-examples'); if(ex) ex.innerHTML=uiExamples();
+  techShow();
 }
+function homeLabel(m){ return m==='symptom'?'症状・所見':(m==='tech'?'撮り方・シーケンス（空欄ですべて表示）':'疾患名'); }
+function homePh(m){ return m==='symptom'?'症状・所見を入力':(m==='tech'?'例：脂肪抑制、DWI':'疾患名を入力'); }
 function homeGo(){
   const q=document.getElementById('hq'),v=q?q.value.trim():'';
+  if(_homeMode==='tech'){ _techQ=v; techShow(); return; }
   if(!v){if(q){q.setAttribute('aria-invalid','true');q.focus();}document.getElementById('query-error').textContent='検索語を入力してください。';return;}
   if(_homeMode==='symptom') searchSymptom(v); else searchDisease(v);
 }
-function uiExample(i){const list=_homeMode==='symptom'?['右下腹部痛','肝LDA','突然の頭痛']:['脳梗塞','肺炎','急性虫垂炎'];const q=document.getElementById('hq');q.value=list[i];q.removeAttribute('aria-invalid');document.getElementById('query-error').textContent='';q.focus();}
-function uiExamples(){return '<span>検索例</span>'+(_homeMode==='symptom'?['右下腹部痛','肝LDA','突然の頭痛']:['脳梗塞','肺炎','急性虫垂炎']).map((v,i)=>`<button type="button" onclick="uiExample(${i})">${v}</button>`).join('');}
+function uiExList(){return _homeMode==='symptom'?['右下腹部痛','肝LDA','突然の頭痛']:(_homeMode==='tech'?['脂肪抑制','拡散強調','造影']:['脳梗塞','肺炎','急性虫垂炎']);}
+function uiExample(i){const list=uiExList();if(_homeMode==='tech'){const q=document.getElementById('hq');q.value=list[i];_techQ=list[i];techShow();return;}const q=document.getElementById('hq');q.value=list[i];q.removeAttribute('aria-invalid');document.getElementById('query-error').textContent='';q.focus();}
+function uiExamples(){return '<span>検索例</span>'+uiExList().map((v,i)=>`<button type="button" onclick="uiExample(${i})">${v}</button>`).join('');}
 // 疾患名の入力補完（2026-11-21）。固定の一覧＋この端末の検索履歴。AIは使わない。ブラウザ標準の datalist で出す
 const DISEASE_LIST=["脳梗塞", "急性期脳梗塞", "心原性脳塞栓症", "ラクナ梗塞", "一過性脳虚血発作", "脳出血", "くも膜下出血", "脳動脈瘤", "脳動静脈奇形", "もやもや病", "急性硬膜外血腫", "急性硬膜下血腫", "慢性硬膜下血腫", "脳挫傷", "びまん性軸索損傷", "頭蓋骨骨折", "脳膿瘍", "髄膜炎", "ヘルペス脳炎", "多発性硬化症", "視神経脊髄炎", "可逆性後頭葉白質脳症", "正常圧水頭症", "アルツハイマー型認知症", "パーキンソン病", "神経膠腫", "膠芽腫", "髄膜腫", "下垂体腺腫", "聴神経鞘腫", "転移性脳腫瘍", "中枢神経系原発悪性リンパ腫", "頭蓋咽頭腫", "てんかん", "海綿状血管腫", "静脈洞血栓症", "副鼻腔炎", "眼窩吹き抜け骨折", "真珠腫性中耳炎", "扁桃周囲膿瘍", "咽後膿瘍", "甲状腺癌", "甲状腺腫瘍", "バセドウ病", "橋本病", "副甲状腺腺腫", "唾液腺腫瘍", "多形腺腫", "上咽頭癌", "喉頭癌", "頸部リンパ節転移", "頸動脈狭窄症", "椎骨動脈解離", "原発性肺癌", "肺腺癌", "肺扁平上皮癌", "小細胞肺癌", "転移性肺腫瘍", "細菌性肺炎", "誤嚥性肺炎", "マイコプラズマ肺炎", "間質性肺炎", "特発性肺線維症", "器質化肺炎", "過敏性肺炎", "サルコイドーシス", "肺結核", "非結核性抗酸菌症", "肺アスペルギルス症", "ニューモシスチス肺炎", "COVID-19肺炎", "気胸", "緊張性気胸", "血胸", "胸水", "膿胸", "肺気腫", "慢性閉塞性肺疾患", "気管支拡張症", "肺塞栓症", "慢性血栓塞栓性肺高血圧症", "肺水腫", "縦隔腫瘍", "胸腺腫", "縦隔気腫", "悪性胸膜中皮腫", "肋骨骨折", "外傷性大動脈損傷", "急性大動脈解離", "大動脈解離", "胸部大動脈瘤", "腹部大動脈瘤", "腹部大動脈瘤破裂", "大動脈弁狭窄症", "急性心筋梗塞", "狭心症", "心筋症", "心タンポナーデ", "心膜炎", "心筋炎", "肥大型心筋症", "心サルコイドーシス", "深部静脈血栓症", "閉塞性動脈硬化症", "急性動脈閉塞症", "上腸間膜動脈閉塞症", "非閉塞性腸管虚血", "虚血性腸炎", "腎動脈狭窄症", "大動脈炎症候群", "乳癌", "乳腺線維腺腫", "乳腺症", "食道癌", "食道静脈瘤", "特発性食道破裂", "胃癌", "胃潰瘍", "消化管穿孔", "十二指腸潰瘍穿孔", "消化管間質腫瘍", "大腸癌", "直腸癌", "結腸癌", "大腸憩室炎", "大腸憩室出血", "急性虫垂炎", "腸閉塞", "絞扼性腸閉塞", "麻痺性イレウス", "腸重積", "腸管ヘルニア", "鼠径ヘルニア", "閉鎖孔ヘルニア", "S状結腸軸捻転", "潰瘍性大腸炎", "クローン病", "感染性腸炎", "偽膜性腸炎", "腹膜炎", "腹腔内膿瘍", "腹腔内出血", "肝細胞癌", "肝内胆管癌", "転移性肝腫瘍", "肝血管腫", "限局性結節性過形成", "肝嚢胞", "肝膿瘍", "肝硬変", "脂肪肝", "急性肝炎", "肝損傷", "総胆管結石", "胆嚢結石", "急性胆嚢炎", "急性胆管炎", "胆嚢癌", "胆管癌", "原発性硬化性胆管炎", "黄色肉芽腫性胆嚢炎", "胆嚢腺筋腫症", "急性膵炎", "慢性膵炎", "膵癌", "膵管内乳頭粘液性腫瘍", "膵神経内分泌腫瘍", "自己免疫性膵炎", "膵損傷", "脾損傷", "脾梗塞", "腎細胞癌", "腎血管筋脂肪腫", "腎嚢胞", "腎盂腎炎", "気腫性腎盂腎炎", "腎梗塞", "腎損傷", "尿路結石", "尿管結石", "水腎症", "腎盂癌", "尿管癌", "膀胱癌", "前立腺癌", "前立腺肥大症", "精巣腫瘍", "精巣捻転", "副腎腺腫", "褐色細胞腫", "副腎癌", "原発性アルドステロン症", "後腹膜線維症", "卵巣腫瘍", "卵巣癌", "卵巣嚢腫", "皮様嚢腫", "卵巣チョコレート嚢胞", "卵巣茎捻転", "子宮筋腫", "子宮腺筋症", "子宮体癌", "子宮頸癌", "異所性妊娠", "骨盤内炎症性疾患", "Fitz-Hugh-Curtis症候群", "胞状奇胎", "腰椎椎間板ヘルニア", "頸椎椎間板ヘルニア", "腰部脊柱管狭窄症", "頸椎症性脊髄症", "腰椎分離症", "腰椎すべり症", "化膿性脊椎炎", "脊椎圧迫骨折", "骨粗鬆症性椎体骨折", "転移性脊椎腫瘍", "脊髄損傷", "脊髄梗塞", "後縦靭帯骨化症", "強直性脊椎炎", "大腿骨頸部骨折", "大腿骨転子部骨折", "大腿骨頭壊死症", "変形性股関節症", "変形性膝関節症", "膝前十字靭帯損傷", "半月板損傷", "膝蓋骨脱臼", "脛骨高原骨折", "足関節骨折", "アキレス腱断裂", "肩腱板断裂", "肩関節脱臼", "反復性肩関節脱臼", "上腕骨近位端骨折", "橈骨遠位端骨折", "舟状骨骨折", "骨盤骨折", "寛骨臼骨折", "骨肉腫", "ユーイング肉腫", "軟骨肉腫", "骨巨細胞腫", "多発性骨髄腫", "転移性骨腫瘍", "骨髄炎", "化膿性関節炎", "関節リウマチ", "痛風", "偽痛風", "蜂窩織炎", "壊死性筋膜炎", "脂肪肉腫", "悪性リンパ腫", "菊池病", "腸間膜脂肪織炎", "神経芽腫", "ウィルムス腫瘍", "肥厚性幽門狭窄症", "先天性股関節脱臼", "虐待による頭部外傷"];
 function diseaseDatalist(){
@@ -758,10 +783,11 @@ function uiSearchPanel(busy){
       <div class="home-tabs" role="group" aria-label="検索のしかた">
         <button type="button" class="home-tab${mode==='disease'?' on':''}" data-m="disease" aria-pressed="${mode==='disease'}" onclick="homeTab('disease')" ${busy?'disabled':''}>疾患名から</button>
         <button type="button" class="home-tab${mode==='symptom'?' on':''}" data-m="symptom" aria-pressed="${mode==='symptom'}" onclick="homeTab('symptom')" ${busy?'disabled':''}>症状・所見から</button>
+        <button type="button" class="home-tab${mode==='tech'?' on':''}" data-m="tech" aria-pressed="${mode==='tech'}" onclick="homeTab('tech')" ${busy?'disabled':''}>撮り方から</button>
       </div>
-      <label for="hq" id="query-label">${mode==='symptom'?'症状・所見':'疾患名'}</label>
-      <div class="ui-search-row"><input id="hq" autocomplete="off" ${mode==='disease'?'list="dlist"':''} maxlength="200" aria-describedby="query-error" placeholder="${mode==='symptom'?'症状・所見を入力':'疾患名を入力'}" value="${busy?es(_lastSearch.q):''}" ${busy?'disabled':''} oninput="this.removeAttribute('aria-invalid');document.getElementById('query-error').textContent=''">
-        <button class="ui-go" type="submit" ${busy?'disabled':''}>${busy?'検索中':'検索'}<span aria-hidden="true">↗</span></button></div>
+      <label for="hq" id="query-label">${homeLabel(mode)}</label>
+      <div class="ui-search-row"><input id="hq" autocomplete="off" ${mode==='disease'?'list="dlist"':''} maxlength="200" aria-describedby="query-error" placeholder="${homePh(mode)}" value="${busy?es(_lastSearch.q):''}" ${busy?'disabled':''} oninput="this.removeAttribute('aria-invalid');document.getElementById('query-error').textContent=''">
+        <button class="ui-go" type="submit" ${busy?'disabled':''}>${busy?'検索中':(mode==='tech'?'絞り込む':'検索')}<span aria-hidden="true">↗</span></button></div>
       <p id="query-error" role="alert"></p>${diseaseDatalist()}
       <div class="ui-examples" id="ui-examples" ${busy?'style="visibility:hidden"':''}>${uiExamples()}</div>
       <p class="home-hint">個人を特定できる情報は入力しないでください</p>
@@ -787,6 +813,7 @@ function renderSearch(){
   document.getElementById("app").innerHTML = `
     <div class="home fade-in">
       ${uiSearchPanel(false)}
+      <div id="tech-area" class="tech-area"></div>
       ${histHtml}
       <div class="home-foot">
         <div style="flex:1;min-width:0">
@@ -819,7 +846,67 @@ function renderSearch(){
       ${authBarHtml()}
     </div>`;
   window.scrollTo(0,0);
+  techShow();
 }
+
+// ===== 撮り方から引く（2026-11-28）=====
+// 一覧はサーバ（撮り方.js）から1回だけもらう。AIは使わない。本人が確認した項目だけが出る（管理者には確認待ちも出る）
+let _techList=null, _techQ="", _techLoading=false, _techErr="";
+function techLoad(){
+  if(_techLoading||_techList) return;
+  _techLoading=true; _techErr="";
+  try{
+    google.script.run.withSuccessHandler(r=>{ _techLoading=false; _techList=Array.isArray(r)?r:[]; techShow(); })
+      .withFailureHandler(e=>{ _techLoading=false; _techErr=String((e&&e.message)||e).replace("AUTH:",""); techShow(); })
+      .getTechList(authCode());
+  }catch(e){ _techLoading=false; _techErr="読み込めませんでした。"; }
+}
+function techNorm(t){ return String(t||"").toLowerCase().replace(/[\s　]/g,"").replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)); }
+function techShow(){
+  const el=document.getElementById('tech-area'); if(!el) return;
+  const hist=document.querySelector('.home > .home-hist'), h2=document.querySelector('.home > .home-h2');
+  if(_homeMode!=='tech'){ el.innerHTML=""; if(hist) hist.style.display=""; if(h2) h2.style.display=""; return; }
+  if(hist) hist.style.display="none"; if(h2) h2.style.display="none";
+  if(!_techList){
+    if(_techErr){ el.innerHTML=`<p class="tech-note">${es(_techErr)}</p><button type="button" class="home-tab" style="flex:none;padding:7px 14px" onclick="_techErr='';techLoad();techShow()">もう一度読み込む</button>`; return; }
+    el.innerHTML=`<p class="tech-note">読み込んでいます…</p>`; techLoad(); return;
+  }
+  const q=techNorm(_techQ);
+  const items=_techList.filter(t=>!q||techNorm(t.q+t.cat+(t.a||[]).join("")).indexOf(q)>=0);
+  let html=`<p class="tech-note">技師がよく抱く「なぜこの撮り方？」を集めました。人が内容を確認したものだけを載せています。</p>`;
+  if(!_techList.length) html+=`<p class="tech-note">まだ確認が済んだ項目がありません。</p>`;
+  else if(!items.length) html+=`<p class="tech-note">「${es(_techQ)}」に当てはまる項目はありません。</p>`;
+  let cat="";
+  items.forEach(t=>{
+    if(t.cat!==cat){ cat=t.cat; html+=`<div class="home-h2" style="display:flex"><span>${es(cat)}</span></div>`; }
+    const badge=t.ok?`<span class="tech-badge ok">確認済み</span>`:`<span class="tech-badge draft">確認待ちの下書き（管理者だけに表示）</span>`;
+    const dz=(t.diseases||[]).length?`<div class="tech-dz">この撮り方が関わる代表的な疾患<br>${t.diseases.map(n=>`<button type="button" data-d="${es(n)}" onclick="searchDisease(this.dataset.d)">${es(n)} ›</button>`).join("")}</div>`:"";
+    html+=`<div class="tech-item" id="tech-${es(t.id)}"><button type="button" class="tech-q" aria-expanded="false" onclick="techTog(this)"><i aria-hidden="true">›</i><span>${es(t.q)}</span></button><div class="tech-a">${badge}${(t.a||[]).map(x=>`<p>${es(x)}</p>`).join("")}${t.ok?"":techJudgeHtml(t)}${dz}</div></div>`;
+  });
+  el.innerHTML=html;
+}
+// 管理者の判定ボタン（2026-12-11）。AIの確認結果を文の下に出し、OK／直す／消すを1回押すだけで記録する
+function techJudgeHtml(t){
+  const ai=t.ai?`<div class="tech-ai">${es(t.ai)}</div>`:"";
+  const st=t.judged?`<div class="tech-jd-st">判定済み：${es(t.judged.verdict)}${t.judged.comment?"（"+es(t.judged.comment)+"）":""}　押し直すと上書きします</div>`:"";
+  return `${ai}<div class="tech-jd"><button type="button" class="ok" onclick="techJudge(this,'OK')">OK</button><button type="button" onclick="techJudge(this,'直す')">直す</button><button type="button" onclick="techJudge(this,'消す')">消す</button></div>${st}`;
+}
+function techJudge(b,v){
+  const it=b.closest(".tech-item"); const id=it.id.replace(/^tech-/,""); const t=(_techList||[]).find(x=>x.id===id); if(!t) return;
+  let c="";
+  if(v!=="OK"){ c=prompt(v==="直す"?"どこをどう直すか、ひとことで（空でも可）":"消す理由（空でも可）",""); if(c===null) return; }
+  const row=b.parentNode; row.querySelectorAll("button").forEach(x=>x.disabled=true);
+  google.script.run.withSuccessHandler(()=>{
+    if(v==="OK"){ t.ok=true; delete t.judged; } else { t.judged={verdict:v,comment:c}; }
+    techShow();
+    // 次の未判定を開いて画面に出す（1題ずつ続けて押せるように）
+    const L=_techList, i=L.indexOf(t), nx=L.slice(i+1).concat(L.slice(0,i)).find(x=>!x.ok&&!x.judged);
+    const n=nx&&document.getElementById("tech-"+nx.id);
+    if(n){ n.classList.add("open"); const qb=n.querySelector(".tech-q"); if(qb) qb.setAttribute("aria-expanded","true"); n.scrollIntoView({block:"start",behavior:"smooth"}); }
+  }).withFailureHandler(e=>{ row.querySelectorAll("button").forEach(x=>x.disabled=false); alert(String((e&&e.message)||e).replace("AUTH:","")); })
+    .adminTechJudge(authCode(), id, t.h, v, c);
+}
+function techTog(b){ const it=b.parentNode; const o=!it.classList.contains('open'); it.classList.toggle('open',o); b.setAttribute('aria-expanded',String(o)); }
 
 // 読み込み中に、これから出る画面の骨組み（灰色の帯）を薄く見せる。疾患＝結果画面の形、症状＝候補カードの形
 function skeletonHtml(mode){
