@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="efa24b556d">
+<meta name="nz-ver" content="2826872c20">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -1058,6 +1058,21 @@ function renderError(msg){
         <summary style="cursor:pointer;padding:4px 2px">技術的な詳細</summary>
         <div style="padding:8px 10px;background:var(--tint);border:1px solid var(--line);border-radius:10px;margin-top:6px;word-break:break-all;line-height:1.7">${es(msg)}</div>
       </details>
+    </div>`;
+}
+
+// 症状から探す で候補が1件も返らなかったとき（意味の読み取れない入力など）。空の一覧にしない
+function renderNoCands(){
+  setHome(false);
+  clearLoadTimer();
+  document.getElementById("app").innerHTML=`
+    <div style="padding:16px" class="fade-in pg-narrow">
+      <div class="card" style="padding:28px 22px;text-align:center;margin-bottom:14px">
+        <div style="display:flex;justify-content:center;margin-bottom:12px"><span style="width:52px;height:52px;border-radius:14px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center">${ic("search",26,"var(--brand-2)")}</span></div>
+        <p style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">候補が見つかりませんでした</p>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.8">入力から症状や画像所見を読み取れませんでした。<br>症状・部位・経過や、画像所見を具体的に入れて、もう一度お試しください。</p>
+      </div>
+      <button onclick="renderSearch()" class="btn-sub" style="width:100%;margin-bottom:14px">${ic("arrowLeft",16,"var(--text)",2.2)}検索画面に戻る</button>
     </div>`;
 }
 
@@ -2087,7 +2102,7 @@ function searchSymptom(symptom,fresh){
   const seq=++_searchSeq;
   renderLoading("symptom");
   callAPI("symptom","症状: "+symptom,0,fresh)
-    .then(r=>{ if(seq!==_searchSeq) return; ldDone(true); renderCandidates(r.candidates||[]); })
+    .then(r=>{ if(seq!==_searchSeq) return; ldDone(true); const cs=(r&&Array.isArray(r.candidates))?r.candidates:[]; if(cs.length) renderCandidates(cs); else renderNoCands(); })
     .catch(e=>{ if(seq!==_searchSeq) return; ldDone(false); renderError("エラー: "+e.message); });
 }
 
