@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="2826872c20">
+<meta name="nz-ver" content="5273934991">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -1061,8 +1061,8 @@ function renderError(msg){
     </div>`;
 }
 
-// 症状から探す で候補が1件も返らなかったとき（意味の読み取れない入力など）。空の一覧にしない
-function renderNoCands(){
+// 疾患名から探す・症状から探す で候補が1件も返らなかったとき（意味の読み取れない入力など）。空の一覧にしない
+function renderNoCands(kind){
   setHome(false);
   clearLoadTimer();
   document.getElementById("app").innerHTML=`
@@ -1070,7 +1070,7 @@ function renderNoCands(){
       <div class="card" style="padding:28px 22px;text-align:center;margin-bottom:14px">
         <div style="display:flex;justify-content:center;margin-bottom:12px"><span style="width:52px;height:52px;border-radius:14px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center">${ic("search",26,"var(--brand-2)")}</span></div>
         <p style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">候補が見つかりませんでした</p>
-        <p style="font-size:13px;color:var(--text-2);line-height:1.8">入力から症状や画像所見を読み取れませんでした。<br>症状・部位・経過や、画像所見を具体的に入れて、もう一度お試しください。</p>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.8">${kind==="disease"?"入力に当てはまる疾患を見つけられませんでした。<br>正式な疾患名か英語名で入れて、もう一度お試しください。":"入力から症状や画像所見を読み取れませんでした。<br>症状・部位・経過や、画像所見を具体的に入れて、もう一度お試しください。"}</p>
       </div>
       <button onclick="renderSearch()" class="btn-sub" style="width:100%;margin-bottom:14px">${ic("arrowLeft",16,"var(--text)",2.2)}検索画面に戻る</button>
     </div>`;
@@ -2089,6 +2089,7 @@ function searchDisease(name,fromCand,fresh){
     .then(d=>{
       if(seq!==_searchSeq) return;
       ldDone(true, !!(d&&!d._cached&&!(Array.isArray(d.candidates)&&d.candidates.length)));   // AIが詳細を作った回だけ待ち時間の目安に記録する
+      if(d&&Array.isArray(d.candidates)&&!d.candidates.length&&!d.disease){ renderNoCands("disease"); return; }   // 候補0件（病名として読み取れない入力など）
       if(d&&Array.isArray(d.candidates)&&d.candidates.length){renderCandidates(d.candidates);}
       else{saveHist(d);renderResult(d);}
     })
@@ -2153,6 +2154,7 @@ function cmpGo(name){
     .then(d=>{
       if(seq!==_searchSeq) return;
       ldDone(true, !!(d&&!d._cached&&!(Array.isArray(d.candidates)&&d.candidates.length)));
+      if(d&&Array.isArray(d.candidates)&&!d.candidates.length&&!d.disease){ renderCmpInput("候補が見つかりませんでした。正式な疾患名か英語名で入力してください。"); return; }
       if(d&&Array.isArray(d.candidates)&&d.candidates.length){ renderCmpCands(d.candidates,name); return; }
       saveHist(d); _cmpB=d; renderCompare();
     })
