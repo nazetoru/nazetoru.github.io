@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="e6fa4d091b">
+<meta name="nz-ver" content="1be76cc1ac">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -456,6 +456,7 @@ const LOGO_SVG_LARGE = `<svg viewBox="0 0 80 80" width="44" height="44" xmlns="h
 const LOGO_SVG_ON_DARK = LOGO_SVG_LARGE.replace('fill="#e3f1ea"','fill="rgba(255,255,255,0.12)"').replace('fill="#1d2823"','fill="#ffffff"').replace('stroke="#1e7a5b"','stroke="#8fd3b6"');
 
 const ICONS={
+  eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
   microscope:'<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',
   syringe:'<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
   scan:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
@@ -686,7 +687,7 @@ function subtag(t){return `<span class="subtag">${t}</span>`;}
 const TAB_LABEL={"acc-exam":"検査","acc-cu":"造影","acc-find":"所見","acc-ctp":"CT","acc-mri":"MRI","acc-alt":"代替","acc-memo":"メモ","acc-ver":"確認"};
 const TAB_COLOR=["#ead9a2","#e9c2b0","#bdd3e6","#bfdcc8","#d3c9e6","#e6c6d3","#d8d2c2","#c9dcd0"];
 // PCの目次に出す名前（横書きなので付箋より長くてよい）
-const TOC_LABEL={"acc-exam":"推奨検査","acc-cu":"造影剤の有用性","acc-find":"画像所見","acc-ctp":"CTプロトコル","acc-mri":"MRI推奨シーケンス","acc-alt":"代替シーケンス","acc-memo":"臨床メモ","acc-ver":"出典と照合した解説"};
+const TOC_LABEL={"acc-exam":"推奨検査","acc-cu":"造影剤の有用性","acc-find":"画像所見","acc-vp":"見るポイント","acc-ctp":"CTプロトコル","acc-mri":"MRI推奨シーケンス","acc-alt":"代替シーケンス","acc-memo":"臨床メモ","acc-ver":"出典と照合した解説"};
 function acc(icon,label,content,open,fid,extra){
   const id=fid||("a"+Math.random().toString(36).slice(2));
   return `<div class="sec"${TAB_LABEL[id]?` data-tab="${id}"`:""}>
@@ -1084,11 +1085,13 @@ function backFromResult(){
   else renderSearch();
 }
 
+let _candType = "";      // 候補を出したときの検索の種類（疾患名から／症状から）
 let _candQuery = "";     // 候補を出したときの検索語（詳細→戻るで候補に戻ったときも同じ見出しを出すため）
 function renderCandidates(candidates){
   setHome(false);
   clearLoadTimer();
-  if(candidates!==_cands) _candQuery = (_lastSearch&&_lastSearch.q)||"";
+  if(candidates!==_cands){ _candQuery = (_lastSearch&&_lastSearch.q)||""; _candType = (_lastSearch&&_lastSearch.type)||""; }
+  else if(_candQuery){ _fbCtx.query = _candQuery; if(_candType) _fbCtx.searchType = _candType; }   // 詳細から候補へ戻ったとき、報告の検索ワードを候補を出したときの語に戻す（2026-12-20）
   _cands = candidates;
   _fbCtx.mode = "candidate"; _fbCtx.result = { candidates: candidates }; _fbCtx.ai = candidates._ai || null;
   const cards = candidates.map((c,i)=>{
@@ -1993,6 +1996,58 @@ function fetchMissingNotes(d){
   }catch(e){ done(false); }
 }
 
+// ===== 見るポイント（2026-11-25）=====
+// 正常ではどう見えるか・この病気でどこが変わるか・重症度の分類（あれば）を、欄を開いてボタンを押したときだけサーバに聞く（見るポイント.js）。
+// 疾患ごとの一般的な説明だけ。患者さんの所見は送らない。答えは d._vp に持って、画面を描き直しても聞き直さない
+function vpBodyHtml(d){
+  const v=d._vp;
+  const intro=`<p style="font-size:13px;color:var(--text-2);line-height:1.7;margin:0 0 10px">正常ではどう見えるか、この病気でどこが変わるか、重症度の分類（ある疾患だけ）をまとめます。</p>`;
+  if(!v) return intro+`<button type="button" class="btn-sub" style="width:100%" onclick="loadViewPoints()">${ic("eye",16,"currentColor")}見るポイントを表示する</button>`;
+  if(v.loading) return intro+`<p style="font-size:13px;color:var(--text-2)">作成しています…（はじめての疾患は数十秒かかります）</p>`;
+  if(v.error) return intro+`<p style="font-size:13px;color:var(--danger);line-height:1.7">${es(v.error)}</p><button type="button" class="btn-sub" style="width:100%" onclick="loadViewPoints()">${ic("refresh",16,"currentColor")}もう一度試す</button>`;
+  return srcBox("ai",AI_LABEL,vpContentHtml(v.data));
+}
+function vpContentHtml(o){
+  const arr=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==="object"):[];
+  const row=(head,sub,body)=>`<li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:var(--text)"><b>${es(head)}</b>${sub?`<span style="font-size:12px;color:var(--text-3);margin-left:6px">${es(sub)}</span>`:""}<div style="color:var(--text-2)">${es(body)}</div></li>`;
+  const nm=arr(o.normal).map(x=>row(x.structure,[x.modality,x.view].filter(Boolean).join("・"),x.appearance)).join("");
+  const ch=arr(o.changes).map(x=>row(x.structure,x.view,x.change)).join("");
+  const gr=arr(o.grading).map(x=>`<div style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:8px">
+      <div style="font-weight:800;font-size:14px;color:var(--text);margin-bottom:4px">${es(x.name)}</div>
+      ${x.based_on?`<div style="font-size:13px;color:var(--text-2);line-height:1.7"><b>何で分けるか：</b>${es(x.based_on)}</div>`:""}
+      ${x.worse?`<div style="font-size:13px;color:var(--text-2);line-height:1.7"><b>重いほど：</b>${es(x.worse)}</div>`:""}
+      ${x.dont_miss?`<div style="font-size:13px;color:var(--danger);line-height:1.7"><b>見落とすと危ない：</b>${es(x.dont_miss)}</div>`:""}
+    </div>`).join("");
+  const ul=s=>`<ul style="margin:6px 0 12px;padding-left:18px">${s}</ul>`;
+  const hd=t=>`<div style="margin-top:8px">${subtag(t)}</div>`;   // 見出しは行の頭から（AIの印と同じ行に並ばないように）
+  let h="";
+  if(nm) h+=hd("正常ではこう見える")+ul(nm);
+  if(ch) h+=hd("この病気で変わるところ")+ul(ch);
+  if(gr) h+=hd("重症度の分類")+`<div style="margin-top:6px">${gr}</div>`+refSub("分類の細かい基準（大きさの数値など）は載せていません。成書で確認してください。");
+  if(o.pitfall&&String(o.pitfall).trim()) h+=hd("見間違えやすい点")+`<p style="font-size:14px;color:var(--text);line-height:1.8;margin:6px 0 0">${es(o.pitfall)}</p>`;
+  return h||`<p style="font-size:13px;color:var(--text-2)">この疾患の見るポイントを作れませんでした。</p>`;
+}
+function vpRefresh(d){
+  if(_fbCtx.result!==d) return;
+  const el=document.getElementById("vp-body"); if(el) el.innerHTML=vpBodyHtml(d);
+}
+function loadViewPoints(){
+  const d=_fbCtx.result; if(!d||!d.disease) return;
+  if(d._vp&&d._vp.loading) return;
+  d._vp={loading:true}; vpRefresh(d);
+  const fail=msg=>{ d._vp={error:msg}; vpRefresh(d); };
+  google.script.run.withSuccessHandler(res=>{
+    try{
+      const o=JSON.parse(fixJ(res&&res.text));
+      if(!o||typeof o!=="object"||Array.isArray(o)) throw new Error("bad");
+      Object.keys(o).forEach(k=>{ if(k.charAt(0)==="_") delete o[k]; });   // 画面側の欄と同じ名前はAIの答えから捨てる（callAPIと同じ考え方）
+      d._vp={data:o}; vpRefresh(d);
+    }catch(e){ fail("答えを読み取れませんでした。もう一度試してください。"); }
+  }).withFailureHandler(e=>fail(String((e&&e.message)||e).replace("AUTH:","")))
+    .getViewPoints(String(d.disease),authCode());
+}
+
+
 function renderResult(d){
   setHome(false);
   clearLoadTimer();
@@ -2060,6 +2115,7 @@ function renderResult(d){
         ${acc("microscope","推奨検査",exams,true,"acc-exam")}
         ${acc("syringe","造影剤の有用性",cuHtml,false,"acc-cu")}
         ${acc("scan","画像所見",findings,false,"acc-find")}
+        ${acc("eye","見るポイント",`<div id="vp-body">${vpBodyHtml(d)}</div>`,false,"acc-vp")}
         <div id="ctp-slot">${ctAccHtml(d)}</div>
         ${d.mri_sequences&&d.mri_sequences!=="null"?acc("magnet","MRI推奨シーケンス",protoList(normMri(d.mri_sequences),whyMri),false,"acc-mri",whyMri.n?focusChip("acc-mri"):""):""}
         ${(()=>{const al=cleanAltImaging(d.alternative_imaging);return al.text?acc("refresh","代替シーケンス・プロトコル",(al.n?refSub("撮影条件の数値を含むCTの案は表示していません"):"")+altImgList(al.text),false,"acc-alt"):"";})()}
