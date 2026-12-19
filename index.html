@@ -44,7 +44,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="6fef766d37">
+<meta name="nz-ver" content="2de3105509">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -503,7 +503,7 @@ const LOAD_STEPS = {
 let _loadTimers = [];
 // ▲▲▲ 変更① ここまで ▲▲▲
 
-let _fbCtx = { searchType:"", query:"", mode:"", result:null };
+let _fbCtx = { searchType:"", query:"", mode:"", result:null, ai:null };   // ai＝どのモデル・どの指示文で出た答えか（誤りの報告に付ける。2026-12-19）
 let _fbImage = "";
 let _cands = null;        // 直近の候補リスト（詳細→戻るで復帰するため保持）
 let _fromCand = false;    // 現在の詳細表示が候補リスト経由か
@@ -659,6 +659,9 @@ function callAPI(mode, userMsg, tried, fresh) {
             o._query = userMsg;   // 候補ごとの説明を聞き直すときに、同じ検索語をサーバへ渡すため
             o._jsonRetry = tried; // JSONの壊れで聞き直した回数（点検用）
             o._cached = (res && typeof res === "object" && res.cached) ? res.cached : null; // 保存済みの答えを出したとき（2026-11-21）
+            // 誤りの報告に付ける控え（2026-12-19）。候補の一覧は配列だけが画面へ渡るので、配列にも同じ控えを持たせる
+            o._ai = { model: String((res && res.model) || ""), rev: String((res && res.rev) || ""), cachedAt: o._cached ? String(o._cached.at || "") : "" };
+            if (Array.isArray(o.candidates)) o.candidates._ai = o._ai;
           }
           if (typeof ldEvent === "function") ldEvent("parsed");
           resolve(o);
@@ -1092,7 +1095,7 @@ function renderCandidates(candidates){
   clearLoadTimer();
   if(candidates!==_cands) _candQuery = (_lastSearch&&_lastSearch.q)||"";
   _cands = candidates;
-  _fbCtx.mode = "candidate"; _fbCtx.result = { candidates: candidates };
+  _fbCtx.mode = "candidate"; _fbCtx.result = { candidates: candidates }; _fbCtx.ai = candidates._ai || null;
   const cards = candidates.map((c,i)=>{
     const ug=UG[c.urgency]||{};
     const badge=ug.t?`<span style="margin-left:auto;flex-shrink:0">${ugBadgeHtml(ug,"3px 9px")}</span>`:"";
@@ -1996,7 +1999,7 @@ function fetchMissingNotes(d){
 function renderResult(d){
   setHome(false);
   clearLoadTimer();
-  _fbCtx.mode = "detail"; _fbCtx.result = d;
+  _fbCtx.mode = "detail"; _fbCtx.result = d; _fbCtx.ai = d._ai || null;
   const cu=d.contrast_utility||{},fi=d.imaging_findings||{},cm=d.clinical_memo||{};
   const whyCt=whyCtx(d.why_ct),whyMri=whyCtx(d.why_mri);
   // 2026-10-13：主な欄がキーごと無い＝AIの返事を途中までしか読めなかった。nullは正当なので対象外
@@ -2834,7 +2837,9 @@ function submitFeedbackForm(){
   if(msg){ msg.textContent=""; }
   const payload={
     code:authCode(), name:name, mode:modeLabel, query:_fbCtx.query, comment:comment,
-    categories:cats, imageData:_fbImage||"", resultJson:JSON.stringify(_fbCtx.result||{})
+    categories:cats, imageData:_fbImage||"", resultJson:JSON.stringify(_fbCtx.result||{}),
+    model:(_fbCtx.ai&&_fbCtx.ai.model)||"", rev:(_fbCtx.ai&&_fbCtx.ai.rev)||"", cachedAt:(_fbCtx.ai&&_fbCtx.ai.cachedAt)||"",
+    pageVer:((document.querySelector('meta[name="nz-ver"]')||{}).content)||""
   };
   google.script.run
     .withSuccessHandler(function(res){
