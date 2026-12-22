@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="1be76cc1ac">
+<meta name="nz-ver" content="89ebbdb869">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -675,7 +675,7 @@ function callAPI(mode, userMsg, tried, fresh) {
         }
       })
       .withFailureHandler(e => reject(new Error(e.message)))
-      .callGemini(mode, userMsg, progId, authCode(), !!(fresh || tried > 0));   // 聞き直しのときは保存済みの答えを使わない
+      .callAI(mode, userMsg, progId, authCode(), !!(fresh || tried > 0));   // 聞き直しのときは保存済みの答えを使わない
   });
 }
 
