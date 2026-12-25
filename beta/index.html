@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="4f08c51a63">
+<meta name="nz-ver" content="24caed14a6">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -1818,7 +1818,7 @@ function loadCtRef(d){
   }catch(e){ done(null); }
 }
 // ===== 出典と照合した解説（2026-11-21）=====
-// サーバの 確認済み.js（人が承認した文だけ。β版は確認待ちの下書きも「確認待ち」と明記して載せることがある）を取りに行き、結果画面の一番上に出す。
+// サーバの 確認済み.js（人が承認した文だけ。β版は確認待ちの下書きも「確認待ち」と明記して載せることがある）を取りに行き、結果画面の一番下（臨床メモの下）に出す（2026-12-26 本人の指示で上から移した）。
 // AIの答えとは混ぜない。AIの説明には出典も確認済みの印も付けない
 const VER_ITEMS=[["recommended_exams","推奨検査"],["contrast_utility","造影剤の有用性"],["imaging_findings.xray","画像所見：一般撮影"],["imaging_findings.ct","画像所見：CT"],["imaging_findings.mri","画像所見：MRI"],["imaging_findings.echo","画像所見：超音波"],["ct_protocol","CTの撮り方"],["why_ct","CTの撮り方の理由"],["mri_sequences","MRIの撮り方"],["why_mri","MRIの撮り方の理由"]];
 const VER_UNVER_LABEL={"recommended_exams":"推奨検査","contrast_utility":"造影剤の有用性","imaging_findings.xray":"画像所見（一般撮影）","imaging_findings.ct":"画像所見（CT）","imaging_findings.mri":"画像所見（MRI）","imaging_findings.echo":"画像所見（超音波）","ct_protocol":"CTの撮り方","why_ct":"CTの撮り方の理由","mri_sequences":"MRIの撮り方","why_mri":"MRIの撮り方の理由"};
@@ -1838,7 +1838,7 @@ function verifiedHtml(d){
   if(!v||v.status!=="found") return "";   // 2026-12-13 読み込み中・該当なしは何も出さない（対象の場面がまだ少ないため）
   if(false){
     const msg=v.status==="none"?"この疾患には、出典と照合した解説はまだありません。":"出典と照合した解説を読み込めませんでした。";
-    return `<div class="card" style="padding:14px 18px;margin-bottom:12px"><div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px">出典と照合した解説</div><div style="font-size:13px;color:var(--text-2);line-height:1.7">${msg}下の説明はすべてAIが生成したもので、出典との照合も人の確認もしていません。</div></div>`;
+    return `<div class="card" style="padding:14px 18px;margin-bottom:12px"><div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px">出典と照合した解説</div><div style="font-size:13px;color:var(--text-2);line-height:1.7">${msg}上の説明はすべてAIが生成したもので、出典との照合も人の確認もしていません。</div></div>`;
   }
   const t=v.topic, num=verSrcNums(t), items=t.items||[];
   const anyPending=items.some(x=>x.state!=="approved"), allPending=items.every(x=>x.state!=="approved");
@@ -1865,8 +1865,8 @@ function verifiedHtml(d){
     :anyPending?refWarn("「AI照合のみ」の印がある文は、AIが出典の原文と照合したもので、人による確認はしていません。"):"";
   return `<div class="sec" data-tab="acc-ver">
     <button onclick="togA('acc-ver')" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:transparent;border:none;font-size:15.5px;font-weight:800;color:var(--text);text-align:left">
-      <span style="display:flex;align-items:center;gap:10px">${icChip("checkCircle")}出典と照合した解説</span><span id="aracc-ver" class="acc-arrow open">${ic("chevron",15,"currentColor")}</span></button>
-    <div id="acc-ver" class="acc-body open" style="padding:0 18px 16px">
+      <span style="display:flex;align-items:center;gap:10px">${icChip("checkCircle")}出典と照合した解説</span><span id="aracc-ver" class="acc-arrow">${ic("chevron",15,"currentColor")}</span></button>
+    <div id="acc-ver" class="acc-body" style="padding:0 18px 16px">
       ${refSub("扱う場面："+es(t.scene)+(t.out_of_scope?"<br>扱わない場面："+es(t.out_of_scope):""))}${part}${state}${t.notice?refWarn(t.notice):""}
       ${groups}
       ${unv?`<div style="margin-top:6px">${subtag("この場面で未確認・対象外の項目")}<ul style="margin:8px 0 10px;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.7">${unv}</ul></div>`:""}
@@ -1889,7 +1889,7 @@ function refreshVerified(d){
     const cu=d.contrast_utility||{};
     const al=[cu.level].concat((Array.isArray(cu.by_stage)?cu.by_stage:[]).map(s=>s&&s.level)).filter(Boolean);
     if(vl&&al.length&&al.some(l=>l!==vl)){
-      cuBody.insertAdjacentHTML("afterbegin",`<div id="cu-mismatch">${refWarn(`この欄（AIの判定）は、上の「出典と照合した解説」の判定（${vl}）と違います。解説の場面は「${v.topic.scene}」です。`)}</div>`);
+      cuBody.insertAdjacentHTML("afterbegin",`<div id="cu-mismatch">${refWarn(`この欄（AIの判定）は、下の「出典と照合した解説」の判定（${vl}）と違います。解説の場面は「${v.topic.scene}」です。`)}</div>`);
     }
   }
   buildTabs();
@@ -1934,7 +1934,7 @@ function verifiedPlain(d){
   const unv=Object.keys(t.unverified||{}).filter(k=>VER_UNVER_LABEL[k]);
   if(unv.length) s+="【この場面で未確認・対象外の項目】\n"+unv.map(k=>"・"+VER_UNVER_LABEL[k]+"："+t.unverified[k]).join("\n")+"\n";
   s+="出典：\n"+Object.keys(t.sources).map(k=>"［"+num[k]+"］"+t.sources[k].citation+"（"+t.sources[k].license+"）"+t.sources[k].url).join("\n")
-    +"\n変更点：原文（英語）を日本語に訳し、要約・再構成した。原著者がこの内容を確認・推奨しているわけではない。出典は海外の学会・専門家のもので、日本の診療指針や施設の運用とは異なることがある。\n\n■ 以下はAIが生成した説明（未確認）\n";
+    +"\n変更点：原文（英語）を日本語に訳し、要約・再構成した。原著者がこの内容を確認・推奨しているわけではない。出典は海外の学会・専門家のもので、日本の診療指針や施設の運用とは異なることがある。\n";
   return s;
 }
 // 表が届いたらCT欄を描き直す。Focusボタンの有無が変わることがあるので見出しごと描き直し、開閉とFocusの状態は引き継ぐ
@@ -2111,7 +2111,6 @@ function renderResult(d){
       <div class="res-side-sticky" id="toc-slot"></div>
       </div>
       <div class="res-main" style="margin-bottom:16px">
-        <div id="ver-slot"></div>
         ${acc("microscope","推奨検査",exams,true,"acc-exam")}
         ${acc("syringe","造影剤の有用性",cuHtml,false,"acc-cu")}
         ${acc("scan","画像所見",findings,false,"acc-find")}
@@ -2120,6 +2119,7 @@ function renderResult(d){
         ${d.mri_sequences&&d.mri_sequences!=="null"?acc("magnet","MRI推奨シーケンス",protoList(normMri(d.mri_sequences),whyMri),false,"acc-mri",whyMri.n?focusChip("acc-mri"):""):""}
         ${(()=>{const al=cleanAltImaging(d.alternative_imaging);return al.text?acc("refresh","代替シーケンス・プロトコル",(al.n?refSub("撮影条件の数値を含むCTの案は表示していません"):"")+altImgList(al.text),false,"acc-alt"):"";})()}
         ${acc("bulb","臨床メモ",memo,false,"acc-memo")}
+        <div id="ver-slot"></div>
         <div style="margin-top:16px">
           <div style="display:flex;gap:10px;margin-bottom:12px">
             <button onclick="copyResult()" class="btn-sub">${ic("copy",17,"var(--text)")}コピー</button>
@@ -2949,11 +2949,13 @@ function fbResultData(d){
 
 function buildResultText(d){
   const r=fbResultData(d);
-  let t = r.notice + "\n\n" + verifiedPlain(d);
+  const vp=verifiedPlain(d);
+  let t = r.notice + "\n\n" + (vp?"■ AIが生成した説明（未確認）\n":"");
   t += r.title + (r.en?`（${r.en}）`:"") + "\n";
   if(r.urgLabel) t += "緊急度："+r.urgLabel+"\n";
   if(r.urgNote) t += "※"+r.urgNote+"\n";
   t += "\n" + r.sections.map(([l,v])=>`【${l}】\n${v}`).join("\n\n");
+  if(vp) t += "\n\n" + vp;
   return t;
 }
 
@@ -2961,11 +2963,12 @@ function buildPrintHtml(d){
   const r=fbResultData(d);
   const ec=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   let h = `<p style="font-size:9pt;color:#333;margin-bottom:3mm">${ec(r.notice)}</p>`;
-  const vp=verifiedPlain(d); if(vp) h += `<div style="white-space:pre-wrap;font-size:10pt;border:1px solid #999;padding:3mm;margin-bottom:4mm">${ec(vp)}</div>`;
+  const vp=verifiedPlain(d); if(vp) h += `<p style="font-size:10pt;font-weight:bold;margin-bottom:2mm">■ AIが生成した説明（未確認）</p>`;
   h += `<h1>${ec(r.title)}${r.en?` <span style="font-size:11pt;font-weight:normal">（${ec(r.en)}）</span>`:""}</h1>`;
   if(r.urgLabel) h += `<p>緊急度：<span class="u" style="color:${r.urgColor};border-color:${r.urgColor}">${ec(r.urgLabel)}</span></p>`;
   if(r.urgNote) h += `<p style="font-size:10pt">※${ec(r.urgNote)}</p>`;
   h += r.sections.map(([l,v])=>`<h2>${ec(l)}</h2><p>${ec(v)}</p>`).join("");
+  if(vp) h += `<div style="white-space:pre-wrap;font-size:10pt;border:1px solid #999;padding:3mm;margin-top:4mm">${ec(vp)}</div>`;
   return h;
 }
 
