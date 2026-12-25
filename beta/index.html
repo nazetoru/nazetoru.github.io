@@ -49,7 +49,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU β">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="89ebbdb869">
+<meta name="nz-ver" content="4f08c51a63">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -1052,7 +1052,7 @@ function renderError(msg){
   document.getElementById("app").innerHTML=`
     <div style="padding:16px" class="fade-in pg-narrow">
       <div class="card" style="padding:28px 22px;text-align:center;margin-bottom:14px">
-        <div style="display:flex;justify-content:center;margin-bottom:12px"><span style="width:52px;height:52px;border-radius:14px;background:var(--danger-soft);display:inline-flex;align-items:center;justify-content:center">${ic("alert",26,"var(--danger)")}</span></div>
+        <div style="display:flex;justify-content:center;margin-bottom:12px"><span style="width:52px;height:52px;border-radius:8px;background:var(--danger-soft);display:inline-flex;align-items:center;justify-content:center">${ic("alert",26,"var(--danger)")}</span></div>
         <p style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">結果を取得できませんでした</p>
         <p style="font-size:13px;color:var(--text-2);line-height:1.8">通信状況をご確認のうえ、もう一度お試しください。<br>AIの応答が不安定な場合も、再試行すると成功することがあります。</p>
       </div>
@@ -1060,7 +1060,7 @@ function renderError(msg){
       <button onclick="renderSearch()" class="btn-sub" style="width:100%;margin-bottom:14px">${ic("arrowLeft",16,"var(--text)",2.2)}検索画面に戻る</button>
       <details style="font-size:11px;color:var(--text-3)">
         <summary style="cursor:pointer;padding:4px 2px">技術的な詳細</summary>
-        <div style="padding:8px 10px;background:var(--tint);border:1px solid var(--line);border-radius:10px;margin-top:6px;word-break:break-all;line-height:1.7">${es(msg)}</div>
+        <div style="padding:8px 10px;background:var(--tint);border:1px solid var(--line);border-radius:3px;margin-top:6px;word-break:break-all;line-height:1.7">${es(msg)}</div>
       </details>
     </div>`;
 }
@@ -1072,7 +1072,7 @@ function renderNoCands(kind){
   document.getElementById("app").innerHTML=`
     <div style="padding:16px" class="fade-in pg-narrow">
       <div class="card" style="padding:28px 22px;text-align:center;margin-bottom:14px">
-        <div style="display:flex;justify-content:center;margin-bottom:12px"><span style="width:52px;height:52px;border-radius:14px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center">${ic("search",26,"var(--brand-2)")}</span></div>
+        <div style="display:flex;justify-content:center;margin-bottom:12px"><span style="width:52px;height:52px;border-radius:8px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center">${ic("search",26,"var(--brand-2)")}</span></div>
         <p style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">候補が見つかりませんでした</p>
         <p style="font-size:13px;color:var(--text-2);line-height:1.8">${kind==="disease"?"入力に当てはまる疾患を見つけられませんでした。<br>正式な疾患名か英語名で入れて、もう一度お試しください。":"入力から症状や画像所見を読み取れませんでした。<br>症状・部位・経過や、画像所見を具体的に入れて、もう一度お試しください。"}</p>
       </div>
@@ -1097,7 +1097,7 @@ function renderCandidates(candidates){
   const cards = candidates.map((c,i)=>{
     const ug=UG[c.urgency]||{};
     const badge=ug.t?`<span style="margin-left:auto;flex-shrink:0">${ugBadgeHtml(ug,"3px 9px")}</span>`:"";
-    return `<button onclick="searchDisease(_cands[${i}].disease,true)" style="width:100%;display:block;background:var(--surface);border:none;border-radius:14px;padding:16px 18px;margin-bottom:12px;text-align:left;cursor:pointer;box-shadow:var(--shadow-card)">
+    return `<button onclick="searchDisease(_cands[${i}].disease,true)" style="width:100%;display:block;background:linear-gradient(130deg,#1c303bef,#101c25f5);border:1px solid #9bbec330;border-radius:3px;padding:16px 18px;margin-bottom:12px;text-align:left;cursor:pointer;box-shadow:var(--shadow-card)">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
         <span style="background:var(--accent-soft);color:var(--brand-2);border-radius:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">${es(c.rank)}</span>
         <span style="font-size:16px;font-weight:800;color:var(--text)">${es(c.disease)}</span>${badge}
@@ -1255,7 +1255,7 @@ const DEV_DEPENDENT=[
 function devBadge(s){
   const t=String(s||"");
   for(const [re,label] of DEV_DEPENDENT){
-    if(re.test(t)) return `<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);font-size:11px;font-weight:700;white-space:nowrap">${label}</span>`;
+    if(re.test(t)) return `<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);font-size:11px;font-weight:700;white-space:nowrap">${label}</span>`;
   }
   return "";
 }
@@ -1272,7 +1272,7 @@ function altImgList(s){
   const id="dv"+Math.random().toString(36).slice(2);
   return main+`
     <div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:11px">
-      <button onclick="togDev('${id}')" style="display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:12px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);font-size:12px;font-weight:700;text-align:left">
+      <button onclick="togDev('${id}')" style="display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:6px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);font-size:12px;font-weight:700;text-align:left">
         <span id="lb${id}" data-n="${dev.length}">装置依存の代替案も見る（${dev.length}件）</span>
         <span id="ar${id}" class="acc-arrow" style="color:var(--warn)">${ic("chevron",13,"currentColor")}</span>
       </button>
@@ -1736,8 +1736,8 @@ function bookSourceHtml(p){
 // 候補の切り替え（本人の希望 2026-10-05「切り替えボタンをつけよう」）。候補が2つ以上のとき、欄の上に置き、選んだ候補だけを出す
 function candTabsHtml(cands,sel){
   const labels=candTabLabels(cands);
-  return `<div role="group" aria-label="候補の切り替え" style="display:flex;gap:4px;padding:3px;margin:2px 0 8px;background:var(--tint);border-radius:12px">`+
-    labels.map((l,i)=>`<button type="button" aria-pressed="${i===sel}" onclick="event.stopPropagation();selCand(${i})" style="flex:1;min-width:0;padding:8px 6px;border:none;border-radius:10px;font-size:13px;font-weight:800;${i===sel?"background:var(--accent);color:#fff;box-shadow:var(--shadow-sm)":"background:transparent;color:var(--text-2)"}">${es(l)}</button>`).join("")+
+  return `<div role="group" aria-label="候補の切り替え" style="display:flex;gap:4px;padding:3px;margin:2px 0 8px;background:var(--tint);border-radius:4px">`+
+    labels.map((l,i)=>`<button type="button" aria-pressed="${i===sel}" onclick="event.stopPropagation();selCand(${i})" style="flex:1;min-width:0;padding:8px 6px;border:none;border-radius:3px;font-size:13px;font-weight:800;${i===sel?"background:var(--accent);color:#fff;box-shadow:var(--shadow-sm)":"background:transparent;color:var(--text-2)"}">${es(l)}</button>`).join("")+
     `</div>`;
 }
 function selCand(i){
@@ -1915,7 +1915,7 @@ function aiBannerHtml_old(d){
     const cmp=approved?"上の解説と食い違うときは、人が確認した上の文を優先してください":"上の解説（出典に当たったAIの下書き）と食い違うときは、原文で確かめてください";
     extra="。"+(scope?scope+"。":"")+cmp;
   }
-  return `<div style="margin:4px 0 10px;padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:700;line-height:1.6">ここから下は AI が生成した説明です（未確認）。出典との照合も人の確認もしていません${extra}。</div>`;
+  return `<div style="margin:4px 0 10px;padding:10px 14px;border-radius:3px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:700;line-height:1.6">ここから下は AI が生成した説明です（未確認）。出典との照合も人の確認もしていません${extra}。</div>`;
 }
 // コピー・印刷に入れる文（出典つき）
 function verifiedPlain(d){
@@ -2012,7 +2012,7 @@ function vpContentHtml(o){
   const row=(head,sub,body)=>`<li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:var(--text)"><b>${es(head)}</b>${sub?`<span style="font-size:12px;color:var(--text-3);margin-left:6px">${es(sub)}</span>`:""}<div style="color:var(--text-2)">${es(body)}</div></li>`;
   const nm=arr(o.normal).map(x=>row(x.structure,[x.modality,x.view].filter(Boolean).join("・"),x.appearance)).join("");
   const ch=arr(o.changes).map(x=>row(x.structure,x.view,x.change)).join("");
-  const gr=arr(o.grading).map(x=>`<div style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:8px">
+  const gr=arr(o.grading).map(x=>`<div style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:3px">
       <div style="font-weight:800;font-size:14px;color:var(--text);margin-bottom:4px">${es(x.name)}</div>
       ${x.based_on?`<div style="font-size:13px;color:var(--text-2);line-height:1.7"><b>何で分けるか：</b>${es(x.based_on)}</div>`:""}
       ${x.worse?`<div style="font-size:13px;color:var(--text-2);line-height:1.7"><b>重いほど：</b>${es(x.worse)}</div>`:""}
@@ -2058,7 +2058,7 @@ function renderResult(d){
   const ur=d.urgency_range,hasUr=ur&&ur.low&&ur.high&&ur.low!==ur.high;
   const badge=hasUr?`<span style="display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;row-gap:3px">${ugBadge(ur.low)}<span style="color:var(--text-2);font-weight:700;font-size:13px">〜</span>${ugBadge(ur.high)}</span>`:ugBadge(d.urgency);
   const uKey=(hasUr&&ur.high)?ur.high:d.urgency; const uc=UG[uKey]||{};
-  const urgencyNote=hasUr&&ur.note&&ur.note!=="null"?`<div style="font-size:12px;color:var(--warn);line-height:1.65;margin:0 0 12px;background:var(--warn-soft);border-radius:10px;padding:9px 12px">${es(ur.note)}</div>`:"";
+  const urgencyNote=hasUr&&ur.note&&ur.note!=="null"?`<div style="font-size:12px;color:var(--warn);line-height:1.65;margin:0 0 12px;background:var(--warn-soft);border-radius:3px;padding:9px 12px">${es(ur.note)}</div>`:"";
   const darkBadge=hasUr?`<span style="display:inline-flex;align-items:center;gap:4px">${ugDarkHtml(ur.low)}<span style="color:var(--on-brand-2);font-size:13px">〜</span>${ugDarkHtml(ur.high)}</span>`:ugDarkHtml(d.urgency);
   const tags=(d.modalities||[]).map(m=>`<span class="hero-chip">${es(m)}</span>`).join("");
   const exams=(d.recommended_exams||[]).map(e=>`
@@ -2224,7 +2224,7 @@ let _cmpCands = [];
 function renderCmpCands(cands,name){
   setHome(false); clearLoadTimer();
   _cmpCands=cands;
-  const cards=cands.map((c,i)=>`<button onclick="cmpGo(_cmpCands[${i}].disease)" style="width:100%;display:block;background:var(--surface);border:none;border-radius:14px;padding:14px 16px;margin-bottom:10px;text-align:left;cursor:pointer;box-shadow:var(--shadow-card)">
+  const cards=cands.map((c,i)=>`<button onclick="cmpGo(_cmpCands[${i}].disease)" style="width:100%;display:block;background:linear-gradient(130deg,#1c303bef,#101c25f5);border:1px solid #9bbec330;border-radius:3px;padding:16px 18px;margin-bottom:12px;text-align:left;cursor:pointer;box-shadow:var(--shadow-card)">
       <div style="font-size:15px;font-weight:800;color:var(--text)">${es(c.disease)}</div>
       <div style="font-size:12px;color:var(--text-2);margin-top:2px">${es(c.disease_en)}</div>
       <div style="font-size:13px;color:var(--text);line-height:1.7;margin-top:6px">${es(c.reason)}</div>
@@ -2270,7 +2270,7 @@ function cmpProto(text,why,note){
   if(!lines.length&&!wc.n) return CMP_DASH;
   let h=(note?`<div style="font-size:11px;color:var(--text-2);margin-bottom:6px">${note}</div>`:"")+lines.map(l=>{
     const i=l.search(/[:：]/), k=i>0?l.slice(0,i).trim():"", v=i>0?l.slice(i+1).trim():l;
-    const items=/シーケンス|sequence/i.test(k)?v.split(/[\/、,，]+/).map(x=>x.trim()).filter(Boolean):[];
+    const items=/シーケンス|sequence/i.test(k)?v.split(/[\/、,，]+(?![^（(]*[）)])/).map(x=>x.trim()).filter(Boolean):[];
     let body, w="";
     if(items.length>1){
       body=items.map(x=>`<div style="margin-top:3px;line-height:1.5"><span style="color:var(--teal);font-size:10px;margin-right:4px">●</span>${es(x)}${cmpWhy(wc.get(x.split(/\s/)[0]))}</div>`).join("");
@@ -2806,24 +2806,24 @@ function openFeedback(){
     </label>`).join("");
   const html=`
   <div id="fb-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:1000;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)closeFeedback()">
-    <div style="background:var(--surface);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:16px 20px 0 0;padding:20px">
+    <div style="background:var(--surface);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:3px 3px 0 0;padding:20px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
         <span style="font-size:17px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px">${ic("alert",18,"var(--caution)")}誤りを報告</span>
-        <button onclick="closeFeedback()" style="background:var(--accent-soft);border:none;border-radius:10px;width:36px;height:36px;font-size:17px;color:var(--accent)">✕</button>
+        <button onclick="closeFeedback()" style="background:var(--accent-soft);border:none;border-radius:3px;width:36px;height:36px;font-size:17px;color:var(--accent)">✕</button>
       </div>
       <p style="font-size:12px;color:var(--text-2);margin-bottom:10px">どの項目が誤っていますか？（複数選択可）</p>
       <div style="margin-bottom:14px">${checks}</div>
       <p style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px">コメント（具体的にどう違うか）</p>
-      <textarea id="fb-comment" rows="4" style="width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;box-sizing:border-box;margin-bottom:14px" placeholder="正しい情報や、気になった点をご記入ください"></textarea>
+      <textarea id="fb-comment" rows="4" style="width:100%;padding:11px;border:1.5px solid var(--line);border-radius:3px;font-size:14px;box-sizing:border-box;margin-bottom:14px" placeholder="正しい情報や、気になった点をご記入ください"></textarea>
       <p style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px">スクリーンショット（任意）</p>
-      <div id="fb-drop" tabindex="0" onpaste="onPasteShot(event)" style="border:1.5px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--text-2);margin-bottom:8px;outline:none">ここをクリックして Ctrl+V で貼り付け、またはファイル選択</div>
+      <div id="fb-drop" tabindex="0" onpaste="onPasteShot(event)" style="border:1.5px dashed var(--line);border-radius:3px;padding:14px;text-align:center;font-size:13px;color:var(--text-2);margin-bottom:8px;outline:none">ここをクリックして Ctrl+V で貼り付け、またはファイル選択</div>
       <input type="file" id="fb-file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="onPickShot(event)" style="font-size:13px;margin-bottom:8px">
       <div id="fb-thumb" style="margin-bottom:12px"></div>
       <p style="font-size:11px;color:var(--danger);margin-bottom:14px">※ 患者情報が写り込まないようにご注意ください。</p>
       <p style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px">お名前（任意）</p>
-      <input id="fb-name" style="width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;box-sizing:border-box;margin-bottom:16px" placeholder="任意">
+      <input id="fb-name" style="width:100%;padding:11px;border:1.5px solid var(--line);border-radius:3px;font-size:14px;box-sizing:border-box;margin-bottom:16px" placeholder="任意">
       <div id="fb-msg" style="font-size:13px;margin-bottom:10px"></div>
-      <button id="fb-submit" onclick="submitFeedbackForm()" style="width:100%;padding:15px;border-radius:14px;background:var(--accent);color:#fff;border:none;font-size:15px;font-weight:700">送信する</button>
+      <button id="fb-submit" onclick="submitFeedbackForm()" style="width:100%;padding:15px;border-radius:3px;background:var(--accent);color:#fff;border:none;font-size:15px;font-weight:700">送信する</button>
     </div>
   </div>`;
   document.body.insertAdjacentHTML("beforeend", html);
@@ -2972,7 +2972,7 @@ function buildPrintHtml(d){
 function showToast_(msg){
   const t=document.createElement("div");
   t.className="fb-toast"; t.textContent=msg;
-  t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 20px;border-radius:16px;font-size:14px;z-index:2000;opacity:0;transition:opacity .2s";
+  t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 20px;border-radius:4px;font-size:14px;z-index:2000;opacity:0;transition:opacity .2s";
   document.body.appendChild(t);
   requestAnimationFrame(()=>{ t.style.opacity="1"; });
   setTimeout(()=>{ t.style.opacity="0"; setTimeout(()=>t.remove(),300); }, 1600);
