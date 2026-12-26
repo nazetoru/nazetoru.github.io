@@ -44,7 +44,7 @@
 <meta name="theme-color" content="#080d12">
 <meta name="apple-mobile-web-app-title" content="NAZETORU">
 <meta name="robots" content="noindex,nofollow">
-<meta name="nz-ver" content="721a07900b">
+<meta name="nz-ver" content="5cdf4ff06e">
 <!-- 見た目の決まりごと（2026-10-05）。色は役割で選ぶ：本文=‐‐text・補足=‐‐text-2・薄い補足=‐‐text-3、アクセント（見出し・ボタン・選択中）=‐‐accent。緑を本文の補足に使わない。
    文字サイズ=11/12/13/14/15/17/20/24px（入力欄だけ16px＝iPhoneの自動ズーム防止）、角丸=10/12/14/16/999px -->
 <style>
@@ -1160,6 +1160,19 @@ function normMri(s){
   return touched ? fixed.join("\n") : s;
 }
 
+// 撮像方向の表記を tra / sag / cor にそろえる（2026-12-26 本人の指定）。斜めの面は向きを問わず obl だけ（同日 本人の決定）。
+// 変えるのは「撮像シーケンス」の行だけ。撮影範囲・磁場強度の行と、解説の文章は変えない
+function mriOri(s){
+  const T=[[/斜(?:軸位断?|横断|水平断|冠状断?|矢状断?|位)像?/g,"obl"],
+           [/(?:軸位断?|横断|水平断)像?/g,"tra"],[/冠状断?像?/g,"cor"],[/矢状断?像?/g,"sag"]];
+  return String(s).split(/\\n|\n/).map(l=>{
+    if(/^[・･\-–—\s]*(?:磁場強度|撮影範囲|撮像範囲)\s*[：:]/.test(l)) return l;
+    const i=l.search(/[:：]/); const head=i>=0?l.slice(0,i+1):"", body=i>=0?l.slice(i+1):l;
+    let b=body; T.forEach(([re,to])=>{ b=b.replace(re,(m,off,str)=>{ const p=str[off-1]; return (p&&!/[\s・\/、,，（(]/.test(p)?" ":"")+to; }); });
+    return head+b;
+  }).join("\n");
+}
+
 // why_ct / why_mri の項目を、表示中のプロトコル項目名・シーケンス名に突き合わせるための小さな照合器。
 // AIの表記ゆれ(『T2強調』と『T2強調画像』等)を吸収し、1件を複数箇所で使い回さないよう消費済みを記録する
 function whyCtx(list){
@@ -2126,7 +2139,7 @@ function renderResult(d){
         ${acc("scan","画像所見",findings,false,"acc-find")}
         ${acc("eye","見るポイント",`<div id="vp-body">${vpBodyHtml(d)}</div>`,false,"acc-vp")}
         <div id="ctp-slot">${ctAccHtml(d)}</div>
-        ${d.mri_sequences&&d.mri_sequences!=="null"?acc("magnet","MRI推奨シーケンス",protoList(normMri(d.mri_sequences),whyMri),false,"acc-mri",whyMri.n?focusChip("acc-mri"):""):""}
+        ${d.mri_sequences&&d.mri_sequences!=="null"?acc("magnet","MRI推奨シーケンス",protoList(mriOri(normMri(d.mri_sequences)),whyMri),false,"acc-mri",whyMri.n?focusChip("acc-mri"):""):""}
         ${(()=>{const al=cleanAltImaging(d.alternative_imaging);return al.text?acc("refresh","代替シーケンス・プロトコル",(al.n?refSub("撮影条件の数値を含むCTの案は表示していません"):"")+altImgList(al.text),false,"acc-alt"):"";})()}
         ${acc("bulb","臨床メモ",memo,false,"acc-memo")}
         <div id="ver-slot"></div>
@@ -2296,7 +2309,7 @@ function cmpProto(text,why,note){
   return h;
 }
 function cmpCt(d){ const a=aiCtParts(d); return cmpProto(a.body,a.why,a.n?"数値を含む部分は表示していません":""); }
-function cmpMri(d){ const s=d.mri_sequences; return (s&&s!=="null")?cmpProto(normMri(s),d.why_mri,""):CMP_DASH; }
+function cmpMri(d){ const s=d.mri_sequences; return (s&&s!=="null")?cmpProto(mriOri(normMri(s)),d.why_mri,""):CMP_DASH; }
 function cmpFocus(el){
   const b=document.getElementById("cmp-body"); if(!b) return;
   const on=!b.classList.contains("focus-on");
@@ -2937,7 +2950,7 @@ function fbResultData(d){
   const proto=s=>String(s||"").split(/\\n|\n/).map(x=>x.replace(/^[・･\-\s]+/,"").trim()).filter(Boolean).join("\n");
   // CTは参考書の部分・AIの部分・照合の状態・脚注・AIの理由をまとめて ctRefText が作る
   const ctProto=(hasCtSection(d)||ctHasBook(d))?ctRefText(d):"";
-  const mri=(d.mri_sequences&&d.mri_sequences!=="null")?proto(normMri(d.mri_sequences)):"";
+  const mri=(d.mri_sequences&&d.mri_sequences!=="null")?proto(mriOri(normMri(d.mri_sequences))):"";
   const al=cleanAltImaging(d.alternative_imaging);
   const alt=al.text?((al.n?"（撮影条件の数値を含むCTの案は省いています）\n":"")+proto(al.text)):"";
   let memo = "鑑別："+((cm.differential&&cm.differential!=="null")?cm.differential:"情報を取得できませんでした");
